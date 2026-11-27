@@ -1,5 +1,7 @@
 package com.github.jactor.rises.persistence
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import org.springframework.stereotype.Component
 
@@ -28,11 +30,18 @@ suspend fun <T : PersistentDao<*>> Persist<T>.saveOrUpdate(
 }
 
 @Component
-class PersistenceHandlerBean(
-    private val usernameProvider: UsernameProvider = ContextUsernameProvider(),
-) : PersistenceHandler {
-    override suspend fun <T> read(fetch: suspend () -> T): T = suspendTransaction(readOnly = true) { fetch.invoke() }
-    override suspend fun <T : PersistentDao<*>> save(dao: T, persist: Persist<T>): T = suspendTransaction {
+class PersistenceHandlerBean(private val usernameProvider: UsernameProvider) : PersistenceHandler {
+    override suspend fun <T> read(fetch: suspend () -> T): T = suspendIoTransaction(readOnly = true) { fetch.invoke() }
+    override suspend fun <T : PersistentDao<*>> save(dao: T, persist: Persist<T>): T = suspendIoTransaction {
         persist.saveOrUpdate(dao, usernameProvider)
+    }
+
+    private suspend fun <T> suspendIoTransaction(
+        readOnly: Boolean? = null,
+        runInTransaction: suspend () -> T,
+    ): T = withContext(Dispatchers.IO) {
+        suspendIoTransaction(readOnly = readOnly) {
+            runInTransaction.invoke()
+        }
     }
 }
