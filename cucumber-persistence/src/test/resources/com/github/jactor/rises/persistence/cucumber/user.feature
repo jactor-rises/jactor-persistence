@@ -13,7 +13,7 @@ Egenskap: jactor-presistence behandler en bruker
 
     Scenario: Hent administratorerer fra jactor-persistence
         Gitt endpoint '/user/usernames'
-        Når man utfører en http get med parameter 'userType' = 'ADMIN'
+        Når man utfører en http get med parameter 'userRole' = 'ADMIN'
         Så skal statuskode være 200
         Og responsen skal inneholde 'jactor'
 
