@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.fail
+import com.github.dockerjava.zerodep.shaded.org.apache.hc.core5.net.URIBuilder
 import com.github.jactor.rises.persistence.Persistent
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.extensions.all
@@ -251,6 +252,28 @@ internal class UserControllerTest @Autowired constructor(
         assertThat(userDto).all {
             emailAddress named "email address" equals "somewhere@somehow.com"
             username named "username" contains "turbo"
+        }
+    }
+
+    @Test
+    suspend fun `should find all usernames for users with userRole = ADMIN`() {
+        UserRole.ADMIN.let { userRole ->
+            coEvery { userServiceMockk.findUsernames(userRole = userRole) } returns listOf("homer", "marge")
+
+            val usernames = webTestClient.get()
+                .uri { uriBuilder ->
+                    uriBuilder
+                        .path("/user/usernames")
+                        .queryParam("userRole", userRole.name)
+                        .build()
+                }.exchange()
+                .expectStatus()
+                .isOk
+                .expectBody<String>()
+                .returnResult()
+                .responseBody
+
+            assertThat(usernames).isEqualTo("""["homer","marge"]""")
         }
     }
 }
