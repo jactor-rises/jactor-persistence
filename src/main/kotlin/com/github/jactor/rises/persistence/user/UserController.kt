@@ -94,8 +94,8 @@ class UserController(
     @GetMapping("/usernames")
     @Operation(description = "Find all usernames for a role")
     suspend fun findAllUsernames(
-        @RequestParam(required = false, defaultValue = "MEMBER") userType: String,
-    ): ResponseEntity<List<String>> = userService.findUsernames(userRole = UserRole.valueOf(userType)).let {
+        @RequestParam(required = false, defaultValue = "MEMBER") userRole: String,
+    ): ResponseEntity<List<String>> = userService.findUsernames(userRole = UserRole.valueOf(userRole)).let {
         when (it.isEmpty()) {
             true -> ResponseEntity(HttpStatus.NO_CONTENT)
             false -> ResponseEntity(it, HttpStatus.OK)
