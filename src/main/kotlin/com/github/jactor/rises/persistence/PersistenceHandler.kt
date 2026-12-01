@@ -40,7 +40,7 @@ class PersistenceHandlerBean(private val usernameProvider: UsernameProvider) : P
         readOnly: Boolean? = null,
         runInTransaction: suspend () -> T,
     ): T = withContext(Dispatchers.IO) {
-        suspendIoTransaction(readOnly = readOnly) {
+        suspendTransaction(readOnly = readOnly) {
             runInTransaction.invoke()
         }
     }
