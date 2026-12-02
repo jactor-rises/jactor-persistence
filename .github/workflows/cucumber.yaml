@@ -9,6 +9,12 @@ on:
 jobs:
     cucumber:
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: read
+        env:
+            GITHUB_USERNAME: ${{ github.actor }}
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
         steps:
             -   name: Checkout
