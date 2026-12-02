@@ -3,5 +3,6 @@
 .env
 .gradle
 .idea
+.kotlin
 build
 cucumber-persistence/target
