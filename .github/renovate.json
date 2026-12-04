@@ -28,10 +28,6 @@
             "automerge": false,
             "groupName": "Gradle major updates",
             "labels": ["major-update", "dependencies"]
-        },
-        {
-            "matchPackageNames": [ "com.github.jactor-rises:jactor-shared" ],
-            "enabled": false
         }
     ]
 }
