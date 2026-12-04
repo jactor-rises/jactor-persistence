@@ -69,6 +69,7 @@ token.
     * including [spring security](https://spring.io/projects/spring-security)
 * [jetbrains-exposed](https://www.jetbrains.com/exposed/)
 * [kotlin 2.x](https://kotlinlang.org)
+    * including [couroutines/reactive](https://kotlinlang.org/docs/coroutines-overview.html)
 * [PostgreSQL](https://www.postgresql.org)
 
 #### Integration testing
