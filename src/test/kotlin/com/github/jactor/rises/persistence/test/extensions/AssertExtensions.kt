@@ -7,13 +7,12 @@ import assertk.assertions.isNull
 import assertk.assertions.support.expected
 import java.time.LocalDateTime
 
-fun <T> Assert<T?>.all(function: T.() -> Unit) = isNotNull().given { assertk.assertAll { it.function() } }
-fun <T> Assert<T?>.assertAll(function: (T) -> Unit) = isNotNull().given { assertk.assertAll { function(it) } }
-
-infix fun Assert<String?>.contains(substring: String) = isNotNull().given { it.contains(substring.toRegex()) }
+fun <T> Assert<T?>.all(function: T.() -> Unit): Unit = isNotNull().given { assertk.assertAll { it.function() } }
+fun <T> Assert<T?>.assertAll(function: (T) -> Unit): Unit = isNotNull().given { assertk.assertAll { function(it) } }
+infix fun Assert<String?>.contains(substring: String): Unit = isNotNull().given { it.contains(substring.toRegex()) }
 infix fun <T> Assert<T?>.equals(actual: T?): Unit = actual?.let { this.isEqualTo(it) } ?: this.isNull()
 
-fun Assert<LocalDateTime>.isNotOlderThan(seconds: Long) = given { datetime ->
+fun Assert<LocalDateTime>.isNotOlderThan(seconds: Long): Unit = given { datetime ->
     val nowMinusSeconds = LocalDateTime.now().minusSeconds(seconds)
 
     if (datetime < nowMinusSeconds) {
