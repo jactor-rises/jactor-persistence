@@ -28,6 +28,10 @@
             "automerge": false,
             "groupName": "Gradle major updates",
             "labels": ["major-update", "dependencies"]
+        },
+        {
+            "matchPackageNames": [ "org.flywaydb:flyway-database-postgresql" ],
+            "enabled": false
         }
     ]
 }
