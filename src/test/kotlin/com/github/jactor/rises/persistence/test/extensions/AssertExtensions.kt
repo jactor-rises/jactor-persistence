@@ -9,7 +9,13 @@ import java.time.LocalDateTime
 
 fun <T> Assert<T?>.all(function: T.() -> Unit): Unit = isNotNull().given { assertk.assertAll { it.function() } }
 fun <T> Assert<T?>.assertAll(function: (T) -> Unit): Unit = isNotNull().given { assertk.assertAll { function(it) } }
-infix fun Assert<String?>.contains(substring: String): Unit = isNotNull().given { it.contains(substring.toRegex()) }
+infix fun Assert<String?>.contains(substring: String): Unit = isNotNull().given {
+    when (it.contains(substring.toRegex())) {
+        true -> Unit
+        false -> expected("to contain $substring")
+    }
+}
+
 infix fun <T> Assert<T?>.equals(actual: T?): Unit = actual?.let { this.isEqualTo(it) } ?: this.isNull()
 
 fun Assert<LocalDateTime>.isNotOlderThan(seconds: Long): Unit = given { datetime ->
