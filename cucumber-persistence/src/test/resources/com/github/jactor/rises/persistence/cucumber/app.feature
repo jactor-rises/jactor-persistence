@@ -4,7 +4,7 @@ Egenskap: back-end, jactor-persistence
     Bakgrunn: Logg inn til jactor-persistence
         Gitt base url 'http://localhost:1099/jactor-persistence'
         Og endpoint '/actuator/mappings'
-        Og at autentiseringstoken genereres
+        Og at et autentiseringstoken blir generert
         Når man utfører en http get
         Så skal statuskode være 200
 
