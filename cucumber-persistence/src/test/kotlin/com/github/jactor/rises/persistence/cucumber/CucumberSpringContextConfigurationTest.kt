@@ -2,23 +2,21 @@ package com.github.jactor.rises.persistence.cucumber
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import com.github.jactor.rises.persistence.cucumber.auth.AuthenticationService
+import com.github.jactor.rises.shared.security.AuthenticationService
+import com.github.jactor.rises.shared.security.SecurityConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
-import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 
-@SpringJUnitConfig(CucumberSpringConfiguration::class)
-class CucumberSpringConfigurationTest {
-    @Autowired
-    private lateinit var authenticationService: AuthenticationService
-
-    @Autowired
-    private lateinit var jwtDecoder: ReactiveJwtDecoder
+@SpringJUnitConfig(CucumberSpringContextConfiguration::class)
+class CucumberSpringContextConfigurationTest @Autowired constructor(
+    private val authenticationService: AuthenticationService,
+    private val securityConfig: SecurityConfig,
+) {
 
     @Test
     fun `creates a token from the Spring context that the decoder accepts`() {
@@ -26,7 +24,7 @@ class CucumberSpringConfigurationTest {
             authenticationService.authenticate(username = "jactor", password = JACTOR_PASSWORD)
         }
 
-        val decodedJwt = jwtDecoder.decode(requireNotNull(jwtToken).tokenValue).block()
+        val decodedJwt = securityConfig.jwtDecoder.decode(requireNotNull(jwtToken).tokenValue).block()
 
         assertThat(decodedJwt?.subject).isEqualTo("jactor")
     }

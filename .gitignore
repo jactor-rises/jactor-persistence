@@ -6,3 +6,4 @@
 .kotlin
 build
 cucumber-persistence/target
+**/.Ds_Store
