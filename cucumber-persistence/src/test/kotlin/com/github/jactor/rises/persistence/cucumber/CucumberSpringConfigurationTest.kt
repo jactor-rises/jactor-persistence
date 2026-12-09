@@ -12,8 +12,8 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 
-@SpringJUnitConfig(CucumberSpringContextConfiguration::class)
-class CucumberSpringContextConfigurationTest @Autowired constructor(
+@SpringJUnitConfig(CucumberSpringConfiguration::class)
+class CucumberSpringConfigurationTest @Autowired constructor(
     private val authenticationService: AuthenticationService,
     private val securityConfig: SecurityConfig,
 ) {
