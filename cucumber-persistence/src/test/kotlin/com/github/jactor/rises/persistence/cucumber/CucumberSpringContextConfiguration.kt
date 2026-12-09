@@ -6,16 +6,22 @@ import com.github.jactor.rises.shared.security.SecurityConfig
 import io.cucumber.spring.CucumberContextConfiguration
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
 
+@ContextConfiguration(classes = [CucumberSpringConfiguration::class])
 @CucumberContextConfiguration
 @TestPropertySource(
     properties = [
-        $$"app.security.jwt-secret=${JWT_SECRET}",
         $$"app.security.jactor-password-hash=${JACTOR_PASSWORD_HASH}",
+        $$"app.security.jwt-secret=${JWT_SECRET}",
     ],
 )
-class CucumberSpringContextConfiguration(
+class CucumberSpringContextConfiguration
+
+@Configuration
+class CucumberSpringConfiguration(
     @Value($$"${app.security.jactor-password-hash}") private val jactorPasswordHash: String,
     @Value($$"${app.security.jwt-secret}") private val jwtSecret: String,
 ) {
