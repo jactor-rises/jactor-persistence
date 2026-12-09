@@ -1,6 +1,7 @@
 package com.github.jactor.rises.persistence.util
 
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UsernameContext
 import com.github.jactor.rises.persistence.address.Address
 import com.github.jactor.rises.persistence.blog.Blog
 import com.github.jactor.rises.persistence.blog.BlogEntry
@@ -36,7 +37,7 @@ private object Constants {
     const val TITLE_CANNOT_BE_NULL = "Title cannot be null!"
 }
 
-fun AddressDto.toAddress() = Address(
+suspend fun AddressDto.toAddress() = Address(
     persistent = persistentDto.toPersistent(),
     addressLine1 = requireNotNull(addressLine1) { "Address line 1 cannot be null!" },
     addressLine2 = addressLine2,
@@ -46,7 +47,7 @@ fun AddressDto.toAddress() = Address(
     zipCode = requireNotNull(zipCode) { "Zip code cannot be null!" },
 )
 
-fun BlogDto.toBlog() = Blog(
+suspend fun BlogDto.toBlog() = Blog(
     persistent = persistentDto.toPersistent(),
     created = persistentDto.isWithId.whenTrue { persistentDto.timeOfCreation?.toLocalDate() },
     title = requireNotNull(title) { Constants.TITLE_CANNOT_BE_NULL },
@@ -55,16 +56,16 @@ fun BlogDto.toBlog() = Blog(
 
 private val PersistentDto.isWithId: Boolean get() = id != null
 
-fun BlogEntryDto.toBlogEntry() = BlogEntry(
+suspend fun BlogEntryDto.toBlogEntry() = BlogEntry(
     persistent = persistentDto.toPersistent(),
     blogId = blogId ?: error("A blog entry must belong to a blog!"),
     creatorName = creatorName ?: error("A blog entry must be created by someone!"),
     entry = entry ?: error("A blog entry must have an entry!"),
 )
 
-fun GuestBookDto.toGuestBook() = GuestBook(
+suspend fun GuestBookDto.toGuestBook() = GuestBook(
     persistent = persistentDto.toPersistent(),
-    title = requireNotNull(title) { Constants.TITLE_CANNOT_BE_NULL },
+    title = title,
     userId = userId,
 )
 
@@ -102,25 +103,30 @@ fun CreateUserCommand.toCreateUser() = CreateUser(
     country = country,
 )
 
-fun GuestBookEntryDto.toGuestBookEntry(parent: GuestBook?) = GuestBookEntry(
+suspend fun GuestBookEntryDto.toGuestBookEntry(parent: GuestBook? = null) = GuestBookEntry(
     persistent = persistentDto.toPersistent(),
     guestName = requireNotNull(creatorName) { Constants.CREATOR_NAME_CANNOT_BE_NULL },
     entry = requireNotNull(entry) { Constants.ENTRY_CANNOT_BE_NULL },
-    guestBookId = parent?.persistent?.id,
+    guestBookId = parent?.persistent?.id ?: guestBookId,
 )
 
-fun com.github.jactor.rises.shared.api.UserRole.toModel(): UserRole = UserRole.entries
-    .firstOrNull { it.name == this.name } ?: error("User type ${this.name} not found!")
+suspend fun PersistentDto.toPersistent(): Persistent {
+    val username = if (createdBy == null || modifiedBy == null) {
+        UsernameContext.fetchUsername()
+    } else {
+        null
+    }
 
-fun PersistentDto.toPersistent() = Persistent(
-    id = id,
-    createdBy = requireNotNull(createdBy) { "Created by cannot be null!" },
-    timeOfCreation = timeOfCreation ?: LocalDateTime.now(),
-    modifiedBy = requireNotNull(modifiedBy) { "Modified by cannot be null!" },
-    timeOfModification = timeOfModification ?: LocalDateTime.now(),
-)
+    return Persistent(
+        id = id,
+        createdBy = createdBy ?: requireNotNull(username) { "Username is required to populate createdBy!" },
+        timeOfCreation = timeOfCreation ?: LocalDateTime.now(),
+        modifiedBy = modifiedBy ?: requireNotNull(username) { "Username is required to populate modifiedBy!" },
+        timeOfModification = timeOfModification ?: LocalDateTime.now(),
+    )
+}
 
-fun PersonDto.toPerson() = Person(
+suspend fun PersonDto.toPerson() = Person(
     persistent = persistentDto.toPersistent(),
     addressId = addressId,
     locale = locale,
@@ -134,7 +140,7 @@ fun UpdateBlogTitleCommand.toUpdateBlogTitle() = UpdateBlogTitle(
     title = requireNotNull(title) { Constants.TITLE_CANNOT_BE_NULL },
 )
 
-fun UserDto.toUser() = User(
+suspend fun UserDto.toUser() = User(
     persistent = persistentDto.toPersistent(),
     personId = personId,
     emailAddress = emailAddress,

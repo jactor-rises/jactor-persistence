@@ -2,6 +2,7 @@ package com.github.jactor.rises.persistence.address
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.shared.api.AddressDto
 import java.util.UUID
 
 @JvmRecord
@@ -27,11 +28,21 @@ data class Address(
     )
 
     fun toAddressDao() = AddressDao(
-        id = null,
+        id = persistent.id,
         createdBy = persistent.createdBy,
         timeOfCreation = persistent.timeOfCreation,
         modifiedBy = persistent.modifiedBy,
         timeOfModification = persistent.timeOfModification,
+        addressLine1 = addressLine1,
+        addressLine2 = addressLine2,
+        addressLine3 = addressLine3,
+        city = city,
+        country = country,
+        zipCode = zipCode,
+    )
+
+    fun toAddressDto() = AddressDto(
+        persistentDto = persistent.toPersistentDto(),
         addressLine1 = addressLine1,
         addressLine2 = addressLine2,
         addressLine3 = addressLine3,
