@@ -83,4 +83,36 @@ internal class AddressServiceTest {
         assertThat(updatedAddress).isNull()
         coVerify(exactly = 0) { addressRepositoryMockk.save(any()) }
     }
+
+    @Test
+    suspend fun `should find an address by id`() {
+        val addressId = UUID.randomUUID()
+        val addressDao = initAddressDao(id = addressId)
+        coEvery { addressRepositoryMockk.findById(addressId) } returns addressDao
+
+        val foundAddress = addressService.find(addressId)
+
+        assertThat(foundAddress?.id).isEqualTo(addressId)
+    }
+
+    @Test
+    suspend fun `should find addresses by postcode`() {
+        val postcode = "1234"
+        val addresses = listOf(initAddressDao(zipCode = postcode), initAddressDao(zipCode = postcode))
+        coEvery { addressRepositoryMockk.findByZipCode(postcode) } returns addresses
+
+        val foundAddresses = addressService.findByPostcode(postcode)
+
+        assertThat(foundAddresses.size).isEqualTo(2)
+    }
+
+    @Test
+    suspend fun `should clean unreferenced addresses`() {
+        coEvery { addressRepositoryMockk.deleteUnused() } returns 3
+
+        val deletedCount = addressService.cleanUnused()
+
+        assertThat(deletedCount).isEqualTo(3)
+        coVerify { addressRepositoryMockk.deleteUnused() }
+    }
 }

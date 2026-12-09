@@ -1,7 +1,9 @@
 package com.github.jactor.rises.persistence.address
 
 import assertk.assertThat
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
 import com.github.jactor.rises.persistence.UsernameContext
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
@@ -124,5 +126,86 @@ internal class AddressControllerTest @Autowired constructor(
 
         assertThat(capturedAddress.captured.persistent.createdBy).isEqualTo("jwt-user")
         assertThat(capturedAddress.captured.persistent.modifiedBy).isEqualTo("jwt-user")
+    }
+
+    @Test
+    fun `should get an address by id`() {
+        val addressId = UUID.randomUUID()
+        val address = initAddress(persistent = Persistent(id = addressId))
+        coEvery { addressServiceMockk.find(addressId) } returns address
+
+        val foundAddress = webTestClient.get()
+            .uri("/address/$addressId")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody<AddressDto>()
+            .returnResult()
+            .responseBody
+
+        assertThat(foundAddress?.persistentDto?.id).isEqualTo(addressId)
+    }
+
+    @Test
+    fun `should return not found when address id does not exist`() {
+        val addressId = UUID.randomUUID()
+        coEvery { addressServiceMockk.find(addressId) } returns null
+
+        webTestClient.get()
+            .uri("/address/$addressId")
+            .exchange()
+            .expectStatus()
+            .isNotFound
+    }
+
+    @Test
+    fun `should find addresses by postcode`() {
+        val postcode = "0123"
+        val addresses = listOf(initAddress(zipCode = postcode), initAddress(zipCode = postcode))
+        coEvery { addressServiceMockk.findByPostcode(postcode) } returns addresses
+
+        val foundAddresses = webTestClient.get()
+            .uri("/address/postcode/$postcode")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody<Array<AddressDto>>()
+            .returnResult()
+            .responseBody
+
+        assertThat(foundAddresses?.size).isEqualTo(2)
+    }
+
+    @Test
+    fun `should return an empty list when postcode has no matching addresses`() {
+        coEvery { addressServiceMockk.findByPostcode("no-match") } returns emptyList()
+
+        val foundAddresses = webTestClient.get()
+            .uri("/address/postcode/no-match")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody<Array<AddressDto>>()
+            .returnResult()
+            .responseBody
+
+        assertThat(foundAddresses).isNotNull().isEmpty()
+    }
+
+    @Test
+    fun `should return number of addresses deleted by cleanup`() {
+        coEvery { addressServiceMockk.cleanUnused() } returns 4
+
+        val deletedCount = webTestClient.post()
+            .uri("/address/clean")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody<Int>()
+            .returnResult()
+            .responseBody
+
+        assertThat(deletedCount).isEqualTo(4)
+        coVerify { addressServiceMockk.cleanUnused() }
     }
 }

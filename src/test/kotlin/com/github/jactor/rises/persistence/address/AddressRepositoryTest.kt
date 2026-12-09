@@ -6,13 +6,17 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isIn
 import assertk.assertions.isNotNull
+import com.github.jactor.rises.persistence.person.PersonRepository
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.test.initAddress
+import com.github.jactor.rises.persistence.test.initPersonDao
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.util.UUID
 
 internal class AddressRepositoryTest @Autowired constructor(
     private val addressRepository: AddressRepository,
+    private val personRepository: PersonRepository,
 ) : AbstractSpringBootNoDirtyContextTest() {
     @Test
     suspend fun `should fetch address entities by zip code`() {
@@ -114,6 +118,23 @@ internal class AddressRepositoryTest @Autowired constructor(
                 assertThat(addressDao.city).isEqualTo("Cloud city")
             }
         }
+    }
+
+    @Test
+    suspend fun `should delete addresses not referenced by any person`() {
+        val unusedAddress = addressRepository.save(
+            initAddress(addressLine1 = "unused").toAddressDao(),
+        )
+        val usedAddress = addressRepository.save(
+            initAddress(addressLine1 = "used").toAddressDao(),
+        )
+        personRepository.save(initPersonDao(addressId = usedAddress.id))
+
+        val deletedCount = addressRepository.deleteUnused()
+
+        assertThat(deletedCount).isEqualTo(1)
+        assertThat(addressRepository.findById(unusedAddress.id!!)).isEqualTo(null)
+        assertThat(addressRepository.findById(usedAddress.id!!)).isNotNull()
     }
 
     private fun addressNotFound(): Nothing = throw AssertionError("address not found")

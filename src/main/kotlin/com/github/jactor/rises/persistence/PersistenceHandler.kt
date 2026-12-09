@@ -9,6 +9,7 @@ typealias Persist<T> = suspend (T) -> T
 
 interface PersistenceHandler {
     suspend fun <T> read(fetch: suspend () -> T): T = fetch.invoke()
+    suspend fun <T> write(operation: suspend () -> T): T = operation.invoke()
     suspend fun <T : PersistentDao<*>> save(dao: T, persist: Persist<T>): T = persist.saveOrUpdate(
         dao,
         usernameProvider = UsernameForPersistence.usernameProvider,
@@ -32,6 +33,10 @@ suspend fun <T : PersistentDao<*>> Persist<T>.saveOrUpdate(
 @Component
 class PersistenceHandlerBean(private val usernameProvider: UsernameProvider) : PersistenceHandler {
     override suspend fun <T> read(fetch: suspend () -> T): T = suspendIoTransaction(readOnly = true) { fetch.invoke() }
+    override suspend fun <T> write(operation: suspend () -> T): T = suspendIoTransaction {
+        operation.invoke()
+    }
+
     override suspend fun <T : PersistentDao<*>> save(dao: T, persist: Persist<T>): T = suspendIoTransaction {
         persist.saveOrUpdate(dao, usernameProvider)
     }

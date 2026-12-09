@@ -8,6 +8,7 @@ interface AddressRepository {
     suspend fun findById(id: UUID): AddressDao?
     suspend fun findByZipCode(zipCode: String): List<AddressDao>
     suspend fun save(addressDao: AddressDao): AddressDao
+    suspend fun deleteUnused(): Int
 }
 
 @Repository
@@ -22,5 +23,9 @@ class AddressRepositoryBean(private val persistenceHandler: PersistenceHandler) 
 
     override suspend fun save(addressDao: AddressDao): AddressDao = persistenceHandler.save(dao = addressDao) {
         AddressRepositoryObject.save(addressDao = it)
+    }
+
+    override suspend fun deleteUnused(): Int = persistenceHandler.write {
+        AddressRepositoryObject.deleteUnused()
     }
 }
