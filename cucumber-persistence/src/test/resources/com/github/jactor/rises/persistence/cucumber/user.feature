@@ -3,7 +3,7 @@ Egenskap: jactor-presistence behandler en bruker
 
     Bakgrunn: Logg inn til jactor-persistence
         Gitt base url 'http://localhost:1099/jactor-persistence'
-        Og at autentiseringstoken genereres
+        Og at et autentiseringstoken blir generert
 
     Scenario: Hent aktive brukere fra jactor-persistence
         Gitt endpoint '/user/usernames'
