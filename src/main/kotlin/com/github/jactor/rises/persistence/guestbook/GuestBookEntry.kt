@@ -1,7 +1,6 @@
 package com.github.jactor.rises.persistence.guestbook
 
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.util.toPersistent
 import com.github.jactor.rises.shared.api.GuestBookEntryDto
 import java.util.UUID
 
@@ -13,13 +12,6 @@ data class GuestBookEntry(
     val persistent: Persistent,
 ) {
     val id: UUID? get() = persistent.id
-
-    constructor(guestBookEntryDto: GuestBookEntryDto) : this(
-        entry = requireNotNull(guestBookEntryDto.entry) { "Entry cannot be null!" },
-        guestName = requireNotNull(guestBookEntryDto.creatorName) { "Creator name cannot be null!" },
-        persistent = guestBookEntryDto.persistentDto.toPersistent(),
-        guestBookId = guestBookEntryDto.guestBookId,
-    )
 
     fun toGuestBookEntryDto() = GuestBookEntryDto(
         entry = entry,

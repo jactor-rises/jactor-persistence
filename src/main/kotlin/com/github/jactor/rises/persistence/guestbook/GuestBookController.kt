@@ -1,6 +1,8 @@
 package com.github.jactor.rises.persistence.guestbook
 
 import com.github.jactor.rises.persistence.util.toCreateGuestBook
+import com.github.jactor.rises.persistence.util.toGuestBook
+import com.github.jactor.rises.persistence.util.toGuestBookEntry
 import com.github.jactor.rises.shared.api.CreateGuestBookCommand
 import com.github.jactor.rises.shared.api.CreateGuestBookEntryCommand
 import com.github.jactor.rises.shared.api.GuestBookDto
@@ -96,7 +98,7 @@ class GuestBookController(
 
         false -> {
             ResponseEntity(
-                guestBookService.saveOrUpdate(GuestBook(guestBookDto = guestBookDto)).toDto(),
+                guestBookService.saveOrUpdate(guestBook = guestBookDto.toGuestBook()).toDto(),
                 HttpStatus.ACCEPTED,
             )
         }
@@ -145,7 +147,9 @@ class GuestBookController(
 
         false -> {
             ResponseEntity(
-                guestBookService.saveOrUpdate(GuestBookEntry(guestBookEntryDto = guestBookEntryDto)).toGuestBookEntryDto(),
+                guestBookService.saveOrUpdate(
+                    guestBookEntry = guestBookEntryDto.toGuestBookEntry(),
+                ).toGuestBookEntryDto(),
                 HttpStatus.ACCEPTED,
             )
         }

@@ -1,7 +1,6 @@
 package com.github.jactor.rises.persistence.guestbook
 
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.util.toPersistent
 import com.github.jactor.rises.shared.api.GuestBookDto
 import java.util.UUID
 
@@ -17,12 +16,6 @@ data class GuestBook(
         persistent = persistent,
         title = guestBook.title,
         userId = guestBook.userId,
-    )
-
-    constructor(guestBookDto: GuestBookDto) : this(
-        persistent = guestBookDto.persistentDto.toPersistent(),
-        title = guestBookDto.title,
-        userId = guestBookDto.userId,
     )
 
     fun toDto(): GuestBookDto = GuestBookDto(
