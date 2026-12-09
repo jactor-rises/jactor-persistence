@@ -34,6 +34,9 @@ jobs:
                     cache: gradle
                     distribution: temurin
                     java-version: ${{ steps.java-version.outputs.version }}
+                    server-id: github-jactor-shared
+                    server-username: GITHUB_USERNAME
+                    server-password: GITHUB_TOKEN
 
             -   name: Start PostgreSQL
                 run: .github/scripts/start_postgresql.sh
