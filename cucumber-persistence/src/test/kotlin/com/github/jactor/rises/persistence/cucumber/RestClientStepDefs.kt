@@ -1,7 +1,9 @@
 package com.github.jactor.rises.persistence.cucumber
 
-import com.github.jactor.rises.persistence.cucumber.auth.AuthenticationService
-import com.github.jactor.rises.persistence.cucumber.auth.JwtToken
+import com.github.jactor.rises.shared.security.AuthenticationService
+import com.github.jactor.rises.shared.security.JwtToken
+import com.github.jactor.rises.shared.whenNotNull
+import com.github.jactor.rises.shared.whenTrue
 import com.willowtreeapps.opentest4k.AssertionFailedError
 import io.cucumber.java.no.Gitt
 import io.cucumber.java.no.Når
@@ -148,11 +150,9 @@ class RestClientStepDefs @Autowired constructor(
         val requestJwtToken = jwtTokenForNextRequest()
         responseSpec = null
 
-        val uriSpec = if (endpoint != null) {
-            bindWebTestClientToServer(requestBody).post().uri(endpoint!!)
-        } else {
-            bindWebTestClientToServer(requestBody).post()
-        }
+
+        val uriSpec = endpoint.whenNotNull { uri -> bindWebTestClientToServer(requestBody).post().uri(uri) }
+            ?: bindWebTestClientToServer(requestBody).post()
 
         requestJwtToken?.let { token ->
             uriSpec.headers { it.set(HttpHeaders.AUTHORIZATION, token.createBearerToken()) }

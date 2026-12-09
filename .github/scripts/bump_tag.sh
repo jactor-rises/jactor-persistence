@@ -11,7 +11,7 @@ Creates a new semver tag based on existing tags and commit messages.
 Version bump logic:
   - MAJOR: If Gradle major version is 1 ahead of latest tag, bump major and reset minor/patch to 0.
            Fails if Gradle major is 2+ ahead or behind the latest tag.
-  - MINOR: If commit message contains "new-feature", bump minor and reset patch to 0.
+  - MINOR: If commit message contains "feature:", bump minor and reset patch to 0.
   - PATCH: Otherwise, bump patch version.
 
 Options:
@@ -48,10 +48,10 @@ fi
 
 IFS='.' read -r gradle_major _ _ <<<"$base_version"
 
-# Check if last commit message contains "new-feature"
+# Check if last commit message contains "feature:"
 COMMIT_MSG=$(git log -1 --format=%s)
 BUMP_MINOR=false
-if [[ "$COMMIT_MSG" == *"new feature:"* ]]; then
+if [[ "$COMMIT_MSG" == *"feature:"* ]]; then
   BUMP_MINOR=true
 fi
 
@@ -112,7 +112,7 @@ if $VERBOSE; then
   if [[ -n "$latest_tag" ]] && [[ $major_diff -eq 1 ]]; then
     echo "Bump type: MAJOR (gradle version ahead)"
   elif $BUMP_MINOR; then
-    echo "Bump type: MINOR (new-feature)"
+    echo "Bump type: MINOR (feature)"
   else
     echo "Bump type: PATCH"
   fi
