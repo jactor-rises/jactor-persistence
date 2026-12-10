@@ -18,6 +18,7 @@ import com.github.jactor.rises.persistence.user.UserRole
 import com.github.jactor.rises.shared.api.AddressDto
 import com.github.jactor.rises.shared.api.BlogDto
 import com.github.jactor.rises.shared.api.BlogEntryDto
+import com.github.jactor.rises.shared.api.ChangeAddressCommand
 import com.github.jactor.rises.shared.api.CreateBlogEntryCommand
 import com.github.jactor.rises.shared.api.CreateGuestBookCommand
 import com.github.jactor.rises.shared.api.CreateGuestBookEntryCommand
@@ -39,6 +40,16 @@ private object Constants {
 
 suspend fun AddressDto.toAddress() = Address(
     persistent = persistentDto.toPersistent(),
+    addressLine1 = requireNotNull(addressLine1) { "Address line 1 cannot be null!" },
+    addressLine2 = addressLine2,
+    addressLine3 = addressLine3,
+    city = requireNotNull(city) { "City cannot be null!" },
+    country = country,
+    zipCode = requireNotNull(zipCode) { "Zip code cannot be null!" },
+)
+
+fun ChangeAddressCommand.toAddress() = Address(
+    persistent = Persistent(id = addressId),
     addressLine1 = requireNotNull(addressLine1) { "Address line 1 cannot be null!" },
     addressLine2 = addressLine2,
     addressLine3 = addressLine3,
