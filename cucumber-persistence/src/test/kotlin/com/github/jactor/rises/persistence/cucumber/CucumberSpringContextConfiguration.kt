@@ -4,6 +4,7 @@ import com.github.jactor.rises.shared.security.AuthenticationService
 import com.github.jactor.rises.shared.security.AuthenticationServiceBean
 import com.github.jactor.rises.shared.security.JwtToken
 import com.github.jactor.rises.shared.security.SecurityConfig
+import com.github.jactor.rises.shared.serialization.JsonMapper
 import com.github.jactor.rises.shared.whenTrue
 import io.cucumber.spring.CucumberContextConfiguration
 import io.cucumber.spring.ScenarioScope
@@ -29,7 +30,7 @@ import java.util.UUID
 class CucumberSpringContextConfiguration
 
 @Configuration
-@Import(ScenarioContext::class)
+@Import(ScenarioContext::class, ScenarioRestClient::class)
 class CucumberSpringConfiguration(
     @Value($$"${app.security.jactor-password-hash}") private val jactorPasswordHash: String,
     @Value($$"${app.security.jwt-secret}") private val jwtSecret: String,
@@ -80,4 +81,9 @@ class ScenarioContext {
                 ?.let { tokenValue -> jwtToken = JwtToken(id = UUID.randomUUID(), tokenValue = tokenValue) }
         }
     }
+}
+
+inline fun <reified T> ScenarioContext.mapResponse(): T {
+    val json = this.responseJson ?: assertionError("No json response in ScenarioContext")
+    return JsonMapper.objectMapper.readValue(json, T::class.java)
 }

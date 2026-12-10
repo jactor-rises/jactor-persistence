@@ -2,12 +2,14 @@ package com.github.jactor.rises.persistence.address
 
 import com.github.jactor.rises.persistence.util.toAddress
 import com.github.jactor.rises.shared.api.AddressDto
+import com.github.jactor.rises.shared.api.ChangeAddressCommand
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -38,12 +40,12 @@ class AddressController(private val addressService: AddressService) {
             ApiResponse(responseCode = "404", description = "Address not found"),
         ],
     )
-    @PutMapping("/{addressId}", consumes = [APPLICATION_JSON_VALUE])
-    @Operation(description = "Update an address by its id")
+    @PutMapping(consumes = [APPLICATION_JSON_VALUE])
+    @Operation(description = "Update an address with ChangeAddressCommand")
     suspend fun put(
-        @PathVariable("addressId") addressId: UUID,
-        @RequestBody addressDto: AddressDto,
-    ): ResponseEntity<AddressDto> = addressDto.toAddress().let { address -> addressService.update(addressId, address) }
+        @RequestBody changeAddressCommand: ChangeAddressCommand,
+    ): ResponseEntity<AddressDto> = changeAddressCommand.toAddress()
+        .let { address -> addressService.update(changeAddressCommand.addressId, address) }
         ?.let { ResponseEntity(it.toAddressDto(), HttpStatus.ACCEPTED) }
         ?: ResponseEntity(HttpStatus.NOT_FOUND)
 
@@ -59,16 +61,16 @@ class AddressController(private val addressService: AddressService) {
         ?.let { ResponseEntity(it.toAddressDto(), HttpStatus.OK) }
         ?: ResponseEntity(HttpStatus.NOT_FOUND)
 
-    @ApiResponses(ApiResponse(responseCode = "200", description = "Addresses found by postcode"))
-    @GetMapping("/postcode/{postcode}")
-    @Operation(description = "Find addresses by postcode")
-    suspend fun findByPostcode(@PathVariable("postcode") postcode: String): ResponseEntity<List<AddressDto>> =
-        addressService.findByPostcode(postcode)
+    @ApiResponses(ApiResponse(responseCode = "200", description = "Addresses found by zip code"))
+    @GetMapping("/zipCode/{zipCode}")
+    @Operation(description = "Find addresses by zip code")
+    suspend fun findByZipCode(@PathVariable("zipCode") zipCode: String): ResponseEntity<List<AddressDto>> =
+        addressService.findByZipCode(zipCode)
             .map { it.toAddressDto() }
             .let { ResponseEntity(it, HttpStatus.OK) }
 
     @ApiResponses(ApiResponse(responseCode = "200", description = "Number of unused addresses deleted"))
-    @PostMapping("/clean")
+    @DeleteMapping("/clean")
     @Operation(description = "Delete addresses not referenced by any person")
     suspend fun clean(): ResponseEntity<Int> = ResponseEntity(addressService.cleanUnused(), HttpStatus.OK)
 }

@@ -9,7 +9,7 @@ import com.github.jactor.rises.persistence.UsernameContext
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.shared.api.AddressDto
-import com.github.jactor.rises.shared.api.PersistentDto
+import com.github.jactor.rises.shared.api.ChangeAddressCommand
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -56,7 +56,7 @@ internal class AddressControllerTest @Autowired constructor(
     }
 
     @Test
-    fun `should update an address using the path id`() {
+    fun `should update an address using the command id`() {
         val addressId = UUID.randomUUID()
         val address = initAddress(
             persistent = Persistent(id = addressId),
@@ -64,13 +64,14 @@ internal class AddressControllerTest @Autowired constructor(
             city = "Bergen",
             zipCode = "5000",
         )
-        coEvery { addressServiceMockk.update(addressId, any()) } returns address
+        val capturedAddress = slot<Address>()
+        coEvery { addressServiceMockk.update(addressId, capture(capturedAddress)) } returns address
 
         val updatedAddress = webTestClient.put()
-            .uri("/address/$addressId")
+            .uri("/address")
             .bodyValue(
-                AddressDto(
-                    persistentDto = PersistentDto(createdBy = "creator", modifiedBy = "modifier"),
+                ChangeAddressCommand(
+                    addressId = addressId,
                     addressLine1 = "Updated street",
                     city = "Bergen",
                     zipCode = "5000",
@@ -84,6 +85,9 @@ internal class AddressControllerTest @Autowired constructor(
             .responseBody
 
         assertThat(updatedAddress?.persistentDto?.id).isEqualTo(addressId)
+        assertThat(capturedAddress.captured.addressLine1).isEqualTo("Updated street")
+        assertThat(capturedAddress.captured.city).isEqualTo("Bergen")
+        assertThat(capturedAddress.captured.zipCode).isEqualTo("5000")
         coVerify { addressServiceMockk.update(addressId, any()) }
     }
 
@@ -93,10 +97,10 @@ internal class AddressControllerTest @Autowired constructor(
         coEvery { addressServiceMockk.update(addressId, any()) } returns null
 
         webTestClient.put()
-            .uri("/address/$addressId")
+            .uri("/address")
             .bodyValue(
-                AddressDto(
-                    persistentDto = PersistentDto(createdBy = "creator", modifiedBy = "modifier"),
+                ChangeAddressCommand(
+                    addressId = addressId,
                     addressLine1 = "Updated street",
                     city = "Bergen",
                     zipCode = "5000",
@@ -159,13 +163,13 @@ internal class AddressControllerTest @Autowired constructor(
     }
 
     @Test
-    fun `should find addresses by postcode`() {
-        val postcode = "0123"
-        val addresses = listOf(initAddress(zipCode = postcode), initAddress(zipCode = postcode))
-        coEvery { addressServiceMockk.findByPostcode(postcode) } returns addresses
+    fun `should find addresses by zipCode`() {
+        val zipCode = "0123"
+        val addresses = listOf(initAddress(zipCode = zipCode), initAddress(zipCode = zipCode))
+        coEvery { addressServiceMockk.findByZipCode(zipCode) } returns addresses
 
         val foundAddresses = webTestClient.get()
-            .uri("/address/postcode/$postcode")
+            .uri("/address/zipCode/$zipCode")
             .exchange()
             .expectStatus()
             .isOk
@@ -177,11 +181,11 @@ internal class AddressControllerTest @Autowired constructor(
     }
 
     @Test
-    fun `should return an empty list when postcode has no matching addresses`() {
-        coEvery { addressServiceMockk.findByPostcode("no-match") } returns emptyList()
+    fun `should return an empty list when zip code has no matching addresses`() {
+        coEvery { addressServiceMockk.findByZipCode("no-match") } returns emptyList()
 
         val foundAddresses = webTestClient.get()
-            .uri("/address/postcode/no-match")
+            .uri("/address/zipCode/no-match")
             .exchange()
             .expectStatus()
             .isOk
@@ -196,7 +200,7 @@ internal class AddressControllerTest @Autowired constructor(
     fun `should return number of addresses deleted by cleanup`() {
         coEvery { addressServiceMockk.cleanUnused() } returns 4
 
-        val deletedCount = webTestClient.post()
+        val deletedCount = webTestClient.delete()
             .uri("/address/clean")
             .exchange()
             .expectStatus()

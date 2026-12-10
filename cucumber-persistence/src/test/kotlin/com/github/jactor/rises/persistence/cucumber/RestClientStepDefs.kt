@@ -1,7 +1,6 @@
 package com.github.jactor.rises.persistence.cucumber
 
 import com.github.jactor.rises.shared.security.AuthenticationService
-import com.github.jactor.rises.shared.whenNotNull
 import com.willowtreeapps.opentest4k.AssertionFailedError
 import io.cucumber.java.no.Gitt
 import io.cucumber.java.no.Når
@@ -9,20 +8,15 @@ import io.cucumber.java.no.Så
 import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.http.HttpHeaders
-import org.springframework.http.MediaType
-import org.springframework.test.web.reactive.server.WebTestClient
 
 class RestClientStepDefs @Autowired constructor(
     private val authenticationService: AuthenticationService,
     private val scenarioContext: ScenarioContext,
+    private val scenarioRestClient: ScenarioRestClient,
 ) {
-    private var baseUrl: String? = null
-    private var endpoint: String? = null
-
     @Gitt("base url {string}")
     fun `gitt base url`(baseUrl: String) {
-        this.baseUrl = baseUrl
+        scenarioRestClient.baseUrl = baseUrl
     }
 
     @Gitt("at et autentiseringstoken blir generert")
@@ -38,27 +32,32 @@ class RestClientStepDefs @Autowired constructor(
 
     @Gitt("endpoint {string}")
     fun endpoint(endpoint: String?) {
-        this.endpoint = endpoint
+        scenarioRestClient.endpoint = endpoint
+    }
+
+    @Når("man utfører en http delete")
+    fun `når man utfører en http delete`() {
+        scenarioRestClient.performDelete()
     }
 
     @Når("man utfører en http get")
     fun `når man utfører en http get`() {
-        performGet()
+        scenarioRestClient.performGet()
     }
 
     @Når("man utfører en http put")
     fun `når man utfører en http put`() {
-        performPut()
+        scenarioRestClient.performPut()
     }
 
     @Når("man utfører en http get med parameter {string} = {string}")
     fun `når man utfører en http get med parameter {string} = {string}`(name: String, value: String) {
-        performGet(parameter = name to value)
+        scenarioRestClient.performGet(parameter = name to value)
     }
 
     @Når("en post gjøres for body:")
     fun `en post gjøres for body`(json: String?) {
-        performPost(body = json)
+        scenarioRestClient.performPost(body = json)
     }
 
     @Så("skal statuskode være {int}")
@@ -75,87 +74,6 @@ class RestClientStepDefs @Autowired constructor(
     fun `skal responsen inneholde`(responseJson: String?) {
         assertThat(scenarioContext.responseJson).isNotNull().contains(responseJson)
     }
-
-    private fun bindWebTestClientToServer(requestBody: String? = null) = WebTestClient
-        .bindToServer()
-        .baseUrl(baseUrl ?: assertionError("baseUrl er ikke satt!"))
-        .filter { request, next ->
-            val requestHeaders: Map<String, List<String>> = request.headers().headerSet().associate { header ->
-                val headerValues = if (header.key.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true) ||
-                    header.key.equals(HttpHeaders.PROXY_AUTHORIZATION, ignoreCase = true) ||
-                    header.key.equals(HttpHeaders.COOKIE, ignoreCase = true)
-                ) {
-                    listOf("[REDACTED]")
-                } else {
-                    header.value
-                }
-
-                header.key to headerValues
-            }
-
-            println("> request uri=${request.url()}")
-            println("> request headers=$requestHeaders")
-            println("> request body=${requestBody ?: "<none>"}")
-
-            next.exchange(request)
-        }
-        .build()
-
-    private fun performGet(parameter: Pair<String, String>? = null) {
-        val requestJwtToken = scenarioContext.jwtToken
-        scenarioContext.clearResponse()
-
-        val uriSpec = bindWebTestClientToServer()
-            .get()
-            .uri { builder ->
-                builder.path(endpoint ?: assertionError("endpoint er ikke satt!"))
-                parameter?.let { builder.queryParam(it.first, it.second) }
-                builder.build()
-            }
-
-        requestJwtToken?.let { token ->
-            uriSpec.headers { it.set(HttpHeaders.AUTHORIZATION, token.createBearerToken()) }
-        }
-
-        scenarioContext.captureResponse(uriSpec.exchange())
-    }
-
-    private fun performPut() {
-        val requestJwtToken = scenarioContext.jwtToken
-        scenarioContext.clearResponse()
-
-        val uriSpec = bindWebTestClientToServer()
-            .put()
-            .uri { builder ->
-                builder.path(endpoint ?: assertionError("endpoint er ikke satt!"))
-                builder.build()
-            }
-
-        requestJwtToken?.let { token ->
-            uriSpec.headers { it.set(HttpHeaders.AUTHORIZATION, token.createBearerToken()) }
-        }
-
-        scenarioContext.captureResponse(uriSpec.exchange())
-    }
-
-    private fun performPost(body: String?) {
-        val requestBody = body ?: assertionError("ingen body request til post!")
-        val requestJwtToken = scenarioContext.jwtToken
-        scenarioContext.clearResponse()
-
-        val uriSpec = endpoint.whenNotNull { uri -> bindWebTestClientToServer(requestBody).post().uri(uri) }
-            ?: bindWebTestClientToServer(requestBody).post()
-
-        requestJwtToken?.let { token ->
-            uriSpec.headers { it.set(HttpHeaders.AUTHORIZATION, token.createBearerToken()) }
-        }
-
-        scenarioContext.captureResponse(
-            uriSpec.contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(requestBody)
-                .exchange()
-        )
-    }
 }
 
-private fun assertionError(message: String): Nothing = throw AssertionFailedError(message)
+fun assertionError(message: String): Nothing = throw AssertionFailedError(message)

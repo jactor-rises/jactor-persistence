@@ -1,6 +1,6 @@
 package com.github.jactor.rises.persistence.test.config
 
-import com.github.jactor.rises.persistence.UsernameForPersistence
+import com.github.jactor.rises.persistence.DefaultUsernameProvider
 import com.github.jactor.rises.shared.whenFalse
 import org.junit.platform.launcher.LauncherInterceptor
 
@@ -27,7 +27,7 @@ class UsernameContextTestLauncherInterceptor : LauncherInterceptor {
         val randomUsernameClient = RandomUsernameClient()
         randomUsernameClient.fetchUsernames(total = 100)
 
-        UsernameForPersistence.usernameProvider = randomUsernameClient
+        DefaultUsernameProvider.usernameProvider = randomUsernameClient
     }
 
     override fun close() {}

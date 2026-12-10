@@ -96,12 +96,12 @@ internal class AddressServiceTest {
     }
 
     @Test
-    suspend fun `should find addresses by postcode`() {
-        val postcode = "1234"
-        val addresses = listOf(initAddressDao(zipCode = postcode), initAddressDao(zipCode = postcode))
-        coEvery { addressRepositoryMockk.findByZipCode(postcode) } returns addresses
+    suspend fun `should find addresses by zipCode`() {
+        val zipCode = "1234"
+        val addresses = listOf(initAddressDao(zipCode = zipCode), initAddressDao(zipCode = zipCode))
+        coEvery { addressRepositoryMockk.findByZipCode(zipCode) } returns addresses
 
-        val foundAddresses = addressService.findByPostcode(postcode)
+        val foundAddresses = addressService.findByZipCode(zipCode)
 
         assertThat(foundAddresses.size).isEqualTo(2)
     }

@@ -12,11 +12,11 @@ interface PersistenceHandler {
     suspend fun <T> write(operation: suspend () -> T): T = operation.invoke()
     suspend fun <T : PersistentDao<*>> save(dao: T, persist: Persist<T>): T = persist.saveOrUpdate(
         dao,
-        usernameProvider = UsernameForPersistence.usernameProvider,
+        usernameProvider = DefaultUsernameProvider.usernameProvider,
     )
 }
 
-object UsernameForPersistence {
+object DefaultUsernameProvider {
     var usernameProvider: UsernameProvider = object : UsernameProvider {
         override suspend fun fetchUsername(): String = "anonymous"
     }
@@ -45,8 +45,8 @@ class PersistenceHandlerBean(private val usernameProvider: UsernameProvider) : P
         readOnly: Boolean? = null,
         runInTransaction: suspend () -> T,
     ): T = withContext(Dispatchers.IO) {
-        suspendTransaction(readOnly = readOnly) {
-            runInTransaction.invoke()
-        }
+        readOnly?.let {
+            suspendTransaction(readOnly = it) { runInTransaction.invoke() }
+        } ?: suspendTransaction { runInTransaction.invoke() }
     }
 }

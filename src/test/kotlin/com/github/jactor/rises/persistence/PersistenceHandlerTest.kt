@@ -217,7 +217,7 @@ internal class PersistenceHandlerTest {
 
     @Test
     suspend fun `should fail when require username without username context`() {
-        UsernameForPersistence.usernameProvider = UsernameContext
+        DefaultUsernameProvider.usernameProvider = UsernameContext
 
         val result = runCatching {
             persistenceHandler.save(
@@ -232,7 +232,7 @@ internal class PersistenceHandlerTest {
         username: String = "na",
         testBody: suspend () -> Unit,
     ) = runTest {
-        UsernameForPersistence.usernameProvider = object : UsernameProvider {
+        DefaultUsernameProvider.usernameProvider = object : UsernameProvider {
             override suspend fun fetchUsername(): String = username
         }
 
