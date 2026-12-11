@@ -21,7 +21,7 @@ data class GuestBookEntryDao(
             guestName = value
         }
 
-    override fun copyWithoutId() = copy(id = null, guestBookId = null)
+    override fun copyWithoutId() = copy(id = null)
     fun toGuestBookEntry() = GuestBookEntry(
         persistent = toPersistent(),
         guestName = guestName,

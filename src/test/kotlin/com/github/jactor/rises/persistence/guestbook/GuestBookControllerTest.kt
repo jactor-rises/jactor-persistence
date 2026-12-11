@@ -6,6 +6,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withPersistedData
 import com.github.jactor.rises.persistence.test.initGuestBook
 import com.github.jactor.rises.persistence.test.initGuestBookEntry
@@ -21,7 +22,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.util.UUID
+import org.springframework.test.web.reactive.server.expectBody
 
 @WebFluxTest(GuestBookController::class)
 internal class GuestBookControllerTest @Autowired constructor(
@@ -30,7 +31,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 ) {
     @Test
     fun `should not get a guest book`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { guestBookServiceMockk.findGuestBook(id = uuid) } returns null
 
         val guestBookExchangeBody = webTestClient
@@ -39,7 +40,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isNoContent
-            .expectBody(GuestBook::class.java)
+            .expectBody<GuestBook>()
             .returnResult()
             .responseBody
 
@@ -48,7 +49,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should get a guest book`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { guestBookServiceMockk.findGuestBook(id = uuid) } returns initGuestBook()
 
         val guestBook = webTestClient
@@ -57,7 +58,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isOk
-            .expectBody(GuestBookDto::class.java)
+            .expectBody<GuestBookDto>()
             .returnResult()
             .responseBody
 
@@ -66,7 +67,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should not get a guest book entry`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { guestBookServiceMockk.findEntry(id = uuid) } returns null
 
         val guestBookEntry = webTestClient
@@ -75,7 +76,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isNoContent
-            .expectBody(GuestBook::class.java)
+            .expectBody<GuestBook>()
             .returnResult()
             .responseBody
 
@@ -84,7 +85,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should get a guest book entry`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { guestBookServiceMockk.findEntry(id = uuid) } returns
             initGuestBookEntry()
                 .withPersistedData(id = uuid)
@@ -95,7 +96,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isOk
-            .expectBody(GuestBookEntryDto::class.java)
+            .expectBody<GuestBookEntryDto>()
             .returnResult()
             .responseBody
 
@@ -104,7 +105,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should modify existing guest book`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val guestBook = initGuestBook(persistent = Persistent(id = uuid))
         val guestBookSlot = slot<GuestBook>()
 
@@ -125,10 +126,10 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should create a guest book`() {
-        val createdId = UUID.randomUUID()
+        val createdId = UuidV7.generate()
         val createGuestBookCommand = CreateGuestBookCommand(
             title = "A title",
-            userId = UUID.randomUUID(),
+            userId = UuidV7.generate(),
         )
 
         coEvery { guestBookServiceMockk.create(createGuestBook = any()) } returns
@@ -143,7 +144,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isCreated
-            .expectBody(GuestBookDto::class.java)
+            .expectBody<GuestBookDto>()
             .returnResult()
             .responseBody
 
@@ -154,7 +155,7 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should modify existing guest book entry`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val guestBookEntry = initGuestBookEntry(persistent = Persistent(id = uuid))
 
         coEvery { guestBookServiceMockk.saveOrUpdate(guestBookEntry) } returns guestBookEntry
@@ -166,7 +167,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isAccepted
-            .expectBody(GuestBookEntryDto::class.java)
+            .expectBody<GuestBookEntryDto>()
             .returnResult()
             .responseBody
 
@@ -179,11 +180,11 @@ internal class GuestBookControllerTest @Autowired constructor(
 
     @Test
     fun `should create a guest book entry`() {
-        val createdId = UUID.randomUUID()
+        val createdId = UuidV7.generate()
         val createGuestBookEntryCommand = CreateGuestBookEntryCommand(
             creatorName = "creator",
             entry = "an entry",
-            guestBookId = UUID.randomUUID(),
+            guestBookId = UuidV7.generate(),
         )
 
         coEvery { guestBookServiceMockk.create(createGuestBookEntry = any()) } returns
@@ -197,7 +198,7 @@ internal class GuestBookControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isCreated
-            .expectBody(GuestBookEntryDto::class.java)
+            .expectBody<GuestBookEntryDto>()
             .returnResult()
             .responseBody
 

@@ -7,7 +7,7 @@ import org.jetbrains.exposed.v1.r2dbc.andWhere
 import org.jetbrains.exposed.v1.r2dbc.selectAll
 import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 
-object PersonTestRepositoryObject {
+internal object PersonTestRepositoryObject {
     suspend fun findAll(): List<PersonDao> = suspendTransaction {
         People.selectAll().toList().map { it.toPersonDao() }
     }

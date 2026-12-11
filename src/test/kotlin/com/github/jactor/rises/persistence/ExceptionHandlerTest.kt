@@ -15,7 +15,6 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
 import java.io.InvalidObjectException
-import java.util.UUID
 
 internal class ExceptionHandlerTest {
     private val exceptionHandler = ExceptionHandler()
@@ -39,7 +38,7 @@ internal class ExceptionHandlerTest {
 
         coEvery { userRepositoryMockk.findById(any()) } answers { error("boom!") }
 
-        runCatching { userController.get(id = UUID.randomUUID()) }
+        runCatching { userController.get(id = UuidV7.generate()) }
             .onSuccess { fail("Kjøring skulle feilet!") }
             .onFailure {
                 val kodelinjer = it.finnFeiledeLinjer()
@@ -65,7 +64,7 @@ internal class ExceptionHandlerTest {
             throw IllegalStateException("no way!", InvalidObjectException("not here!"))
         }
 
-        runCatching { userController.get(id = UUID.randomUUID()) }
+        runCatching { userController.get(id = UuidV7.generate()) }
             .onSuccess { fail("Kjøring skulle feilet!") }
             .onFailure {
                 val result = runCatching { exceptionHandler.handleGenericError(it as RuntimeException) }

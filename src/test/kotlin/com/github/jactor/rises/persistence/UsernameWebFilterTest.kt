@@ -15,7 +15,7 @@ import org.springframework.web.server.ServerWebExchange
 import org.springframework.web.server.WebFilterChain
 import java.time.Instant
 
-class UsernameWebFilterTest {
+internal class UsernameWebFilterTest {
     @Test
     fun `should propagate authenticated username and isolates it between requests`() {
         val firstUsername = fetchUsernameFromReactorContext(webExchange = initWebExchange(username = "first-user"))

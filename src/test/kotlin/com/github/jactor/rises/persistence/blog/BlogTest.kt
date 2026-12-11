@@ -3,27 +3,31 @@ package com.github.jactor.rises.persistence.blog
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
+import com.github.jactor.rises.persistence.test.extensions.withId
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class BlogTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val blog = Blog(
             created = LocalDate.now(),
             title = "title",
-            userId = UUID.randomUUID(),
-        )
+            userId = UuidV7.generate(),
+        ).withId().toBlogDao()
 
-        val (_, created, title, userId) = blog.copy()
+        val blogDto = blog.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }.toBlog().toBlogDao()
 
         assertAll {
-            assertThat(created).isEqualTo(blog.created)
-            assertThat(title).isEqualTo(blog.title)
-            assertThat(userId).isEqualTo(blog.userId)
+            assertThat(blogDto.created, "created").isEqualTo(blog.created)
+            assertThat(blogDto.title, "title").isEqualTo(blog.title)
+            assertThat(blogDto.userId, "userId").isEqualTo(blog.userId)
         }
     }
 
@@ -31,7 +35,7 @@ internal class BlogTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfCreation = LocalDateTime.now(),
             timeOfModification = LocalDateTime.now(),

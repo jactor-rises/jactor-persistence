@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.Locale
 
-class PersonServiceDbIntegrationTest @Autowired constructor(
+internal class PersonServiceDbIntegrationTest @Autowired constructor(
     private val addressRepository: AddressRepository,
     private val personService: PersonService,
     private val personRepository: PersonRepository,

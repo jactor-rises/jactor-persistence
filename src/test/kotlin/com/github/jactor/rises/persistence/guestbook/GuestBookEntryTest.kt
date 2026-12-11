@@ -3,34 +3,32 @@ package com.github.jactor.rises.persistence.guestbook
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initGuestBook
 import com.github.jactor.rises.persistence.test.initGuestBookEntry
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class GuestBookEntryTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val guestBookEntry = initGuestBookEntry(
             creatorName = "me",
             entry = "entry",
             guestBook = initGuestBook().withId(),
-        )
+        ).withId().toGuestBookEntryDao()
 
-        val (entry, creatorName, guestBookId) = GuestBookEntry(
-            guestName = guestBookEntry.guestName,
-            entry = guestBookEntry.entry,
-            persistent = guestBookEntry.persistent,
-            guestBookId = guestBookEntry.guestBookId,
-        )
+        val guestBookEntryDao = guestBookEntry.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }
 
         assertAll {
-            assertThat(creatorName).isEqualTo(guestBookEntry.guestName)
-            assertThat(entry).isEqualTo(guestBookEntry.entry)
-            assertThat(guestBookId).isEqualTo(guestBookEntry.guestBookId)
+            assertThat(guestBookEntryDao.creatorName, "creatorName").isEqualTo(guestBookEntry.guestName)
+            assertThat(guestBookEntryDao.entry, "entry").isEqualTo(guestBookEntry.entry)
+            assertThat(guestBookEntryDao.guestBookId, "guestBookId").isEqualTo(guestBookEntry.guestBookId)
         }
     }
 
@@ -38,7 +36,7 @@ internal class GuestBookEntryTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfCreation = LocalDateTime.now(),
             timeOfModification = LocalDateTime.now(),

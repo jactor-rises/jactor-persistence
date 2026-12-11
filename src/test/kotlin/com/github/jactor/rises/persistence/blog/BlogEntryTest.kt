@@ -3,31 +3,31 @@ package com.github.jactor.rises.persistence.blog
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
+import com.github.jactor.rises.persistence.test.extensions.withId
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class BlogEntryTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val blogEntry = BlogEntry(
-            blogId = UUID.randomUUID(),
+            blogId = UuidV7.generate(),
             creatorName = "someone",
             entry = "entry",
-        )
+        ).withId().toBlogEntryDao()
 
-        val (blog, creatorName, entry) = BlogEntry(
-            persistent = blogEntry.persistent,
-            blogId = blogEntry.blogId,
-            creatorName = blogEntry.creatorName,
-            entry = blogEntry.entry,
-        )
+        val (blogId, creatorName, entry) = blogEntry.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }.toBlogEntry()
 
         assertAll {
-            assertThat(blog).isEqualTo(blogEntry.blogId)
-            assertThat(creatorName).isEqualTo(blogEntry.creatorName)
-            assertThat(entry).isEqualTo(blogEntry.entry)
+            assertThat(blogId, "blogId").isNotNull()
+            assertThat(creatorName, "creatorName").isEqualTo(blogEntry.creatorName)
+            assertThat(entry, "entry").isEqualTo(blogEntry.entry)
         }
     }
 
@@ -35,7 +35,7 @@ internal class BlogEntryTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfCreation = LocalDateTime.now(),
             timeOfModification = LocalDateTime.now(),
@@ -43,7 +43,7 @@ internal class BlogEntryTest {
 
         val (id, createdBy, modifiedBy, timeOfCreation, timeOfModification) = BlogEntry(
             persistent = persistent,
-            blogId = UUID.randomUUID(),
+            blogId = UuidV7.generate(),
             creatorName = persistent.createdBy,
             entry = "test",
         ).persistent

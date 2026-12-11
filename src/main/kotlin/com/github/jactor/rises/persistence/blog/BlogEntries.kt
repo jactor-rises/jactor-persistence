@@ -1,6 +1,6 @@
 package com.github.jactor.rises.persistence.blog
 
-import com.github.jactor.rises.persistence.UUIDv7
+import com.github.jactor.rises.persistence.UuidV7
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
@@ -10,7 +10,7 @@ import java.util.UUID
 
 object BlogEntries : IdTable<UUID>(name = "T_BLOG_ENTRY") {
     override val id: Column<EntityID<UUID>> = javaUUID("ID")
-        .clientDefault { UUIDv7.generate() }
+        .clientDefault { UuidV7.generate() }
         .autoGenerate()
         .entityId()
 

@@ -3,27 +3,30 @@ package com.github.jactor.rises.persistence.guestbook
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initGuestBook
 import com.github.jactor.rises.persistence.test.initUser
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class GuestBookTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val guestBook = initGuestBook(
             title = "title",
             user = initUser().withId(),
-        )
+        ).withId().toGuestBookDao()
 
-        val (_, title, userId) = GuestBook(guestBook.persistent, guestBook)
+        val guestBookCopy = guestBook.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }.toGuestBook()
 
         assertAll {
-            assertThat(title).isEqualTo(guestBook.title)
-            assertThat(userId).isEqualTo(guestBook.userId)
+            assertThat(guestBookCopy.title, "title").isEqualTo(guestBook.title)
+            assertThat(guestBookCopy.userId, "userId").isEqualTo(guestBook.userId)
         }
     }
 
@@ -31,7 +34,7 @@ internal class GuestBookTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfCreation = LocalDateTime.now(),
             timeOfModification = LocalDateTime.now(),

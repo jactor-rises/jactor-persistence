@@ -13,7 +13,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.springframework.web.client.RestClient
 
 @Isolated
-class RandomUsernameClientTest {
+internal class RandomUsernameClientTest {
     private val randomUsernameClient = RandomUsernameClient(
         restClientBuilder = RestClient.builder(),
         baseUrl = "https://randomuser.me",

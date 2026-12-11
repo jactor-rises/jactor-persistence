@@ -5,7 +5,7 @@ import assertk.assertions.isFailure
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 
-class AssertExtensionsTest {
+internal class AssertExtensionsTest {
     @Test
     fun `should not be older than 60 seconds`() {
         val fiftyNineSecondsAgo = LocalDateTime.now().minusSeconds(59)

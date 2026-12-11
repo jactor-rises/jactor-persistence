@@ -13,12 +13,11 @@ import io.cucumber.java.no.Så
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.UUID
 
-class AddressStepDefs @Autowired constructor(
+internal class AddressStepDefs @Autowired constructor(
     private val scenarioContext: ScenarioContext,
     private val scenarioRestClient: ScenarioRestClient,
 ) {
     private var addressId: UUID? = null
-    private var addressDto: AddressDto? = null
 
     @Gitt("gitt at man legger til id på endepunkt fra respons")
     fun `gitt at man legger til id på endepunkt fra respons`() {
@@ -27,6 +26,7 @@ class AddressStepDefs @Autowired constructor(
         ) {
             "AddressId not found on respons or ${AddressStepDefs::class.simpleName} "
         }
+
         scenarioRestClient.endpoint = "${scenarioRestClient.endpoint}/$addressId"
     }
 

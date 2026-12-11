@@ -5,7 +5,7 @@ import assertk.assertions.containsAtLeast
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
-import com.github.jactor.rises.persistence.UUIDv7
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.PersonRepository
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.util.toCreateUser
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import org.springframework.beans.factory.annotation.Autowired
 
-class UserServiceDbIntegrationTest @Autowired constructor(
+internal class UserServiceDbIntegrationTest @Autowired constructor(
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
     private val userService: UserService,
@@ -26,7 +26,7 @@ class UserServiceDbIntegrationTest @Autowired constructor(
 
     @Test
     suspend fun `should not find a user by id`() {
-        assertThat(userService.find(id = UUIDv7.generate())).isNull()
+        assertThat(userService.find(id = UuidV7.generate())).isNull()
     }
 
     @Test

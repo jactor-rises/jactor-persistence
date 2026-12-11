@@ -6,6 +6,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEmpty
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initBlog
 import com.github.jactor.rises.persistence.test.initBlogEntry
@@ -21,8 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest
 import org.springframework.core.ParameterizedTypeReference
 import org.springframework.test.web.reactive.server.WebTestClient
+import org.springframework.test.web.reactive.server.expectBody
 import java.time.LocalDate
-import java.util.UUID
 
 @WebFluxTest(BlogController::class)
 internal class BlogControllerTest @Autowired constructor(
@@ -31,7 +32,7 @@ internal class BlogControllerTest @Autowired constructor(
 ) {
     @Test
     fun `should find a blog`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.find(it) } returns initBlog()
         }
 
@@ -41,7 +42,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isOk
-            .expectBody(BlogDto::class.java)
+            .expectBody<BlogDto>()
             .returnResult()
             .responseBody
 
@@ -50,7 +51,7 @@ internal class BlogControllerTest @Autowired constructor(
 
     @Test
     fun `should not find a blog`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.find(id = it) } returns null
         }
 
@@ -60,7 +61,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isNoContent
-            .expectBody(BlogDto::class.java)
+            .expectBody<BlogDto>()
             .returnResult()
             .responseBody
 
@@ -69,7 +70,7 @@ internal class BlogControllerTest @Autowired constructor(
 
     @Test
     fun `should find a blog entry`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.findEntryBy(it) } returns initBlogEntry()
         }
 
@@ -79,7 +80,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isOk
-            .expectBody(BlogEntryDto::class.java)
+            .expectBody<BlogEntryDto>()
             .returnResult()
             .responseBody
 
@@ -88,7 +89,7 @@ internal class BlogControllerTest @Autowired constructor(
 
     @Test
     fun `should not find a blog entry`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.findEntryBy(it) } returns null
         }
 
@@ -98,7 +99,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isNoContent
-            .expectBody(BlogEntryDto::class.java)
+            .expectBody<BlogEntryDto>()
             .returnResult()
             .responseBody
 
@@ -136,7 +137,7 @@ internal class BlogControllerTest @Autowired constructor(
 
     @Test
     fun `should not find blog entries by blog id`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.findEntriesForBlog(blogId = it) } returns emptyList()
         }
 
@@ -150,7 +151,7 @@ internal class BlogControllerTest @Autowired constructor(
 
     @Test
     fun `should find blog entries by blog id`() {
-        val uuid = UUID.randomUUID().also {
+        val uuid = UuidV7.generate().also {
             coEvery { blogServiceMockk.findEntriesForBlog(it) } returns listOf(initBlogEntry())
         }
 
@@ -160,7 +161,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isOk
-            .expectBody(object : ParameterizedTypeReference<List<BlogEntryDto>>() {})
+            .expectBody<List<BlogEntryDto>>()
             .returnResult()
             .responseBody
 
@@ -170,7 +171,7 @@ internal class BlogControllerTest @Autowired constructor(
     @Test
     fun `should persist changes to existing blog`() {
         val updateBlogTitleCommand = UpdateBlogTitleCommand(
-            blogId = UUID.randomUUID(),
+            blogId = UuidV7.generate(),
             title = "A new title",
         )
 
@@ -183,7 +184,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isAccepted
-            .expectBody(BlogDto::class.java)
+            .expectBody<BlogDto>()
             .returnResult()
             .responseBody
 
@@ -203,7 +204,7 @@ internal class BlogControllerTest @Autowired constructor(
         val blog = initBlog(
             created = LocalDate.now(),
             title = "Another title",
-            userId = UUID.randomUUID(),
+            userId = UuidV7.generate(),
         )
 
         coEvery { blogServiceMockk.saveOrUpdate(blog = any()) } returns blog
@@ -215,7 +216,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isCreated
-            .expectBody(BlogDto::class.java)
+            .expectBody<BlogDto>()
             .returnResult()
             .responseBody
 
@@ -229,7 +230,7 @@ internal class BlogControllerTest @Autowired constructor(
     @Test
     fun `should create blog entry`() {
         val creatBlogEntryCommand = CreateBlogEntryCommand(
-            blogId = UUID.randomUUID(),
+            blogId = UuidV7.generate(),
             creatorName = "me",
             entry = "hi",
         )
@@ -245,7 +246,7 @@ internal class BlogControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isCreated
-            .expectBody(BlogEntryDto::class.java)
+            .expectBody<BlogEntryDto>()
             .returnResult()
             .responseBody
 

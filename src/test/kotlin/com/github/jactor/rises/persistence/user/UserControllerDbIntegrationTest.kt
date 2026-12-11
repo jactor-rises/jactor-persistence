@@ -15,7 +15,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.security.oauth2.jwt.JwtEncoder
 import org.springframework.test.web.reactive.server.WebTestClient
 
-class UserControllerDbIntegrationTest @Autowired constructor(
+internal class UserControllerDbIntegrationTest @Autowired constructor(
     private val userRepository: UserRepository,
     private val jwtEncoder: JwtEncoder,
     private val webTestClient: WebTestClient,

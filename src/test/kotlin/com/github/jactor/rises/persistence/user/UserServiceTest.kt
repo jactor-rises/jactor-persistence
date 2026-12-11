@@ -5,7 +5,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UUIDv7
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.PersonService
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initCreateUser
@@ -21,7 +21,6 @@ import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
-import java.util.UUID
 
 internal class UserServiceTest {
     private val personServiceMockk: PersonService = mockk {
@@ -54,7 +53,7 @@ internal class UserServiceTest {
 
     @Test
     fun `should also map a user dao to a dto when finding by id`() = runTest {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val addressDto = initAddress()
         val personDto = initPerson(address = addressDto)
 
@@ -73,7 +72,7 @@ internal class UserServiceTest {
 
     @Test
     fun `should update a UserDto with an UserEntity`() = runTest {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val user = initUser(persistent = Persistent(id = uuid), username = "marley")
 
         coEvery { userRepositoryMockk.findById(id = uuid) } returns user.toUserDao()
@@ -87,7 +86,7 @@ internal class UserServiceTest {
     @Test
     fun `should create and save person for the user`() = runTest {
         val createUserCommand = initCreateUserCommand(
-            personId = UUID.randomUUID(),
+            personId = UuidV7.generate(),
             username = "jactor",
         )
 
@@ -112,7 +111,7 @@ internal class UserServiceTest {
     @Test
     suspend fun `should not create Person for user if personId is present in CreateUser`() {
         val createUser = initCreateUser(
-            personId = UUIDv7.generate(),
+            personId = UuidV7.generate(),
         )
 
         userServiceToTest.create(createUser = createUser)
@@ -122,7 +121,7 @@ internal class UserServiceTest {
 
     @Test
     suspend fun `should use created personId when creating user`() {
-        val personId = UUIDv7.generate()
+        val personId = UuidV7.generate()
         val createUser = initCreateUser(
             personId = null,
         )

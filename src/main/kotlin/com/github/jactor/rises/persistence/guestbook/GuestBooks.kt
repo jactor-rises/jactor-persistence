@@ -1,6 +1,6 @@
 package com.github.jactor.rises.persistence.guestbook
 
-import com.github.jactor.rises.persistence.UUIDv7
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.user.Users
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -11,7 +11,7 @@ import java.util.UUID
 
 object GuestBooks : IdTable<UUID>(name = "T_GUEST_BOOK") {
     override val id: Column<EntityID<UUID>> = javaUUID("ID")
-        .clientDefault { UUIDv7.generate() }
+        .clientDefault { UuidV7.generate() }
         .autoGenerate()
         .entityId()
 

@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initAddressDao
 import io.mockk.coEvery
@@ -12,7 +13,6 @@ import io.mockk.mockk
 import io.mockk.slot
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class AddressServiceTest {
     private val addressRepositoryMockk = mockk<AddressRepository>()
@@ -21,7 +21,7 @@ internal class AddressServiceTest {
     @Test
     suspend fun `should create an address`() {
         val savedAddressDao = slot<AddressDao>()
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         coEvery { addressRepositoryMockk.save(capture(savedAddressDao)) } answers {
             savedAddressDao.captured.apply { id = addressId }
         }
@@ -41,7 +41,7 @@ internal class AddressServiceTest {
 
     @Test
     suspend fun `should update the address content while preserving creation metadata`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val createdAt = LocalDateTime.of(2024, 1, 2, 3, 4)
         val existingAddressDao = initAddressDao(
             id = addressId,
@@ -55,7 +55,7 @@ internal class AddressServiceTest {
         val updatedAddress = addressService.update(
             addressId,
             initAddress(
-                persistent = Persistent(id = UUID.randomUUID()),
+                persistent = Persistent(id = UuidV7.generate()),
                 addressLine1 = "Updated street",
                 city = "Bergen",
                 zipCode = "5000",
@@ -72,7 +72,7 @@ internal class AddressServiceTest {
 
     @Test
     suspend fun `should not save when updating an unknown address`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         coEvery { addressRepositoryMockk.findById(addressId) } returns null
 
         val updatedAddress = addressService.update(
@@ -86,7 +86,7 @@ internal class AddressServiceTest {
 
     @Test
     suspend fun `should find an address by id`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val addressDao = initAddressDao(id = addressId)
         coEvery { addressRepositoryMockk.findById(addressId) } returns addressDao
 

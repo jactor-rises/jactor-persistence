@@ -1,6 +1,6 @@
 package com.github.jactor.rises.persistence.admin.inactiveuser
 
-import com.github.jactor.rises.persistence.UUIDv7
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.People
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -11,7 +11,7 @@ import java.util.UUID
 
 object InactiveUsers : IdTable<UUID>(name = "T_USER_INACTIVE") {
     override val id: Column<EntityID<UUID>> = javaUUID("ID")
-        .clientDefault { UUIDv7.generate() }
+        .clientDefault { UuidV7.generate() }
         .autoGenerate()
         .entityId()
 

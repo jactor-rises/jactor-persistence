@@ -4,8 +4,8 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.fail
-import com.github.dockerjava.zerodep.shaded.org.apache.hc.core5.net.URIBuilder
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.extensions.all
 import com.github.jactor.rises.persistence.test.extensions.contains
@@ -26,7 +26,6 @@ import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest
 import org.springframework.context.annotation.Import
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
-import java.util.UUID
 
 @WebFluxTest(UserController::class)
 @Import(PermitAllTestSecurityConfig::class)
@@ -84,7 +83,7 @@ internal class UserControllerTest @Autowired constructor(
 
     @Test
     fun `should not get a user by id`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { userServiceMockk.find(id = any()) } returns null
 
         webTestClient
@@ -97,7 +96,7 @@ internal class UserControllerTest @Autowired constructor(
 
     @Test
     fun `should find a user by id`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         coEvery { userServiceMockk.find(id = any()) } returns initUser()
 
         val userDto = webTestClient
@@ -115,7 +114,7 @@ internal class UserControllerTest @Autowired constructor(
 
     @Test
     fun `should modify existing user`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val user = initUser(persistent = Persistent(id = uuid))
 
         coEvery { userServiceMockk.update(any()) } answers { arg(0) }
@@ -153,7 +152,7 @@ internal class UserControllerTest @Autowired constructor(
 
     @Test
     fun `should accept if user id is not null`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
 
         coEvery { userServiceMockk.update(any()) } answers { arg(0) }
 
@@ -256,7 +255,7 @@ internal class UserControllerTest @Autowired constructor(
     }
 
     @Test
-    suspend fun `should find all usernames for users with userRole = ADMIN`() {
+    fun `should find all usernames for users with userRole = ADMIN`() {
         UserRole.ADMIN.let { userRole ->
             coEvery { userServiceMockk.findUsernames(userRole = userRole) } returns listOf("homer", "marge")
 

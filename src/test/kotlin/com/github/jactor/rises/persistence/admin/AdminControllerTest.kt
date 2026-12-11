@@ -11,7 +11,7 @@ import org.springframework.test.web.reactive.server.WebTestClient
 
 @WebFluxTest(AdminController::class)
 @Import(PermitAllTestSecurityConfig::class)
-class AdminControllerTest @Autowired constructor(
+internal class AdminControllerTest @Autowired constructor(
     private val webTestClient: WebTestClient,
     @MockkBean private val adminServiceMockk: AdminService,
 ) {

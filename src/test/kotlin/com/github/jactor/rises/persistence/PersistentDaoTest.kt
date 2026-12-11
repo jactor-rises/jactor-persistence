@@ -15,14 +15,13 @@ import com.github.jactor.rises.persistence.test.initGuestBookEntryDao
 import com.github.jactor.rises.persistence.test.initPersonDao
 import com.github.jactor.rises.persistence.test.initUser
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 internal class PersistentDaoTest {
     private lateinit var persistentDaoToTest: PersistentDao<*>
 
     @Test
     fun `should be able to copy an address without the id`() {
-        persistentDaoToTest = initAddressDao(id = UUID.randomUUID())
+        persistentDaoToTest = initAddressDao(id = UuidV7.generate())
 
         val copy = persistentDaoToTest.copyWithoutId() as PersistentDao<*>
 
@@ -36,7 +35,7 @@ internal class PersistentDaoTest {
 
     @Test
     fun `should be able to copy a person without the id`() {
-        persistentDaoToTest = initPersonDao(id = UUID.randomUUID())
+        persistentDaoToTest = initPersonDao(id = UuidV7.generate())
 
         val copy = persistentDaoToTest.copyWithoutId() as PersistentDao<*>
 
@@ -51,7 +50,7 @@ internal class PersistentDaoTest {
     @Test
     fun `should be able to copy a user without the id`() {
         persistentDaoToTest = initUser(
-            persistent = Persistent(id = UUID.randomUUID()),
+            persistent = Persistent(id = UuidV7.generate()),
             emailAddress = "i.am@home",
             username = "jactor",
         ).withId().toUserDao()
@@ -70,7 +69,7 @@ internal class PersistentDaoTest {
     fun `should be able to copy a blog without the id`() {
         persistentDaoToTest = initBlog(
             title = "general ignorance",
-            userId = UUID.randomUUID(),
+            userId = UuidV7.generate(),
         ).withId().toBlogDao()
 
         val copy = persistentDaoToTest.copyWithoutId() as PersistentDao<*>
@@ -86,7 +85,7 @@ internal class PersistentDaoTest {
     @Test
     fun `should be able to copy a blog entry without the id`() {
         val blogEntry = BlogEntry(
-            blogId = UUID.randomUUID(),
+            blogId = UuidV7.generate(),
             creatorName = "jactor",
             entry = "the one",
         ).withId()
@@ -106,7 +105,7 @@ internal class PersistentDaoTest {
     fun `should be able to copy a guest book without the id`() {
         persistentDaoToTest = initGuestBook(
             title = "enter when applied",
-            user = initUser(persistent = Persistent(id = UUID.randomUUID())),
+            user = initUser(persistent = Persistent(id = UuidV7.generate())),
         ).withId().toGuestBookDao()
 
         val copy = persistentDaoToTest.copyWithoutId() as PersistentDao<*>
@@ -121,7 +120,7 @@ internal class PersistentDaoTest {
 
     @Test
     fun `should be able to copy a guest book entry without the id`() {
-        persistentDaoToTest = initGuestBookEntryDao(id = UUID.randomUUID())
+        persistentDaoToTest = initGuestBookEntryDao(id = UuidV7.generate())
 
         val copy = persistentDaoToTest.copyWithoutId() as PersistentDao<*>
 
