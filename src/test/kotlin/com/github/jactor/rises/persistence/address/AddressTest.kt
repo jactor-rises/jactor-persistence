@@ -3,15 +3,17 @@ package com.github.jactor.rises.persistence.address
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
+import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initAddress
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class AddressTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val address = initAddress(
             addressLine1 = "address line one",
             addressLine2 = "address line two",
@@ -19,17 +21,19 @@ internal class AddressTest {
             city = "oslo",
             country = "NO",
             zipCode = "1234",
-        ).toAddressDao()
+        ).withId().toAddressDao()
 
-        val (_, addressLine1, addressLine2, addressLine3, city, country, zipCode) = Address(dao = address)
+        val (_, addressLine1, addressLine2, addressLine3, city, country, zipCode) = address.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }.toAddress()
 
         assertAll {
-            assertThat(addressLine1).isEqualTo(address.addressLine1)
-            assertThat(addressLine2).isEqualTo(address.addressLine2)
-            assertThat(addressLine3).isEqualTo(address.addressLine3)
-            assertThat(city).isEqualTo(address.city)
-            assertThat(country).isEqualTo(address.country)
-            assertThat(zipCode).isEqualTo(address.zipCode)
+            assertThat(addressLine1, "addressLine1").isEqualTo(address.addressLine1)
+            assertThat(addressLine2, "addressLine2").isEqualTo(address.addressLine2)
+            assertThat(addressLine3, "addressLine3").isEqualTo(address.addressLine3)
+            assertThat(city, "city").isEqualTo(address.city)
+            assertThat(country, "country").isEqualTo(address.country)
+            assertThat(zipCode, "zipCode").isEqualTo(address.zipCode)
         }
     }
 
@@ -37,7 +41,7 @@ internal class AddressTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfCreation = LocalDateTime.now(),
             timeOfModification = LocalDateTime.now(),

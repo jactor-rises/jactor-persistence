@@ -1,6 +1,7 @@
 package com.github.jactor.rises.persistence.test
 
 import com.github.jactor.rises.persistence.PersistenceHandler
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.address.Address
 import com.github.jactor.rises.persistence.address.AddressRepository
 import com.github.jactor.rises.persistence.blog.Blog
@@ -34,7 +35,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import java.util.UUID
 
 /**
  * To avoid starting a spring-boot application and potentially reloading the spring-context when changes are made
@@ -54,7 +54,7 @@ import java.util.UUID
 abstract class AbstractSpringBootNoDirtyContextTest {
     companion object {
         private val JACTOR_PASSWORD_HASH = requireNotNull(
-            BCryptPasswordEncoder().encode(UUID.randomUUID().toString()),
+            BCryptPasswordEncoder().encode(UuidV7.generate().toString()),
         )
 
         @JvmStatic

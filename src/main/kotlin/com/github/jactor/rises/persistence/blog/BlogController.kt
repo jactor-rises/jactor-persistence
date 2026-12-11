@@ -67,7 +67,7 @@ class BlogController(
             ApiResponse(responseCode = "200", description = "Blogger basert på tittel"),
             ApiResponse(
                 responseCode = "204",
-                description = "Fant ikke innslaget for id",
+                description = "Fant ikke innslaget for tittel",
             ),
         ],
     )
@@ -115,7 +115,7 @@ class BlogController(
             ApiResponse(responseCode = "202", description = "Bloggen er endret"),
             ApiResponse(
                 responseCode = "400",
-                description = "Kunnde ikke finne blogg til å endre",
+                description = "Kunnde ikke finne blogg eller data i json er ubrukelig",
             ),
         ],
     )
@@ -123,18 +123,15 @@ class BlogController(
     @PutMapping("/{blogId}")
     suspend fun put(
         @RequestBody updateBlogTitleCommand: UpdateBlogTitleCommand,
-        @PathVariable blogId: UUID,
-    ): ResponseEntity<BlogDto> = (updateBlogTitleCommand.blogId ?: blogId).let {
-        ResponseEntity(
-            blogService.update(updateBlogTitle = updateBlogTitleCommand.toUpdateBlogTitle()).toBlogDto(),
-            HttpStatus.ACCEPTED,
-        )
-    }
+    ): ResponseEntity<BlogDto> = ResponseEntity(
+        blogService.update(updateBlogTitle = updateBlogTitleCommand.toUpdateBlogTitle()).toBlogDto(),
+        HttpStatus.ACCEPTED,
+    )
 
     @ApiResponses(
         value = [
             ApiResponse(responseCode = "201", description = "Bloggen er opprettet"),
-            ApiResponse(responseCode = "400", description = "Mangler blogg å opprette"),
+            ApiResponse(responseCode = "400", description = "Mangler blogg eller har identifikator på blogg"),
             ApiResponse(responseCode = "400", description = "Har allerede id på blogg som opprettes"),
         ],
     )

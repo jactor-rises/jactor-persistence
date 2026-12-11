@@ -12,7 +12,6 @@ import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initPersonDao
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import java.util.UUID
 
 internal class AddressRepositoryTest @Autowired constructor(
     private val addressRepository: AddressRepository,

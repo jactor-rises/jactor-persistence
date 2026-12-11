@@ -5,6 +5,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initGuestBook
@@ -30,12 +31,12 @@ internal class GuestBookServiceTest {
         guestBookRepository = guestBookRepositoryMockk,
     )
 
-    private val uuid = UUID.randomUUID()
+    private val uuid = UuidV7.generate()
 
     @Test
     fun `should map guest book to a dto`() = runTest {
         val guestBookDao = initGuestBook(title = "@home").withId().toGuestBookDao().apply {
-            userId = UUID.randomUUID()
+            userId = UuidV7.generate()
         }
 
         coEvery { guestBookRepositoryMockk.findGuestBookById(id = uuid) } returns guestBookDao

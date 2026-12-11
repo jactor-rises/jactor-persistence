@@ -3,35 +3,36 @@ package com.github.jactor.rises.persistence.person
 import assertk.assertAll
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initPerson
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class PersonTest {
     @Test
-    fun `should have a copy constructor`() {
+    fun `should have a dao with copy function (no copy of id)`() {
         val person = initPerson(
             address = initAddress().withId(),
             firstName = "first name",
             description = "description",
             locale = "no",
             surname = "surname",
-        )
+        ).withId().toPersonDao()
 
-        val (_, addressId, locale, firstName, surname, description) = person.copy(
-            persistent = person.persistent,
-        )
+        val personDao = person.copyWithoutId().also {
+            assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
+        }
 
         assertAll {
-            assertThat(addressId).isEqualTo(person.addressId)
-            assertThat(description).isEqualTo(person.description)
-            assertThat(firstName).isEqualTo(person.firstName)
-            assertThat(locale).isEqualTo(person.locale)
-            assertThat(surname).isEqualTo(person.surname)
+            assertThat(personDao.addressId, "addressId").isEqualTo(person.addressId)
+            assertThat(personDao.description, "description").isEqualTo(person.description)
+            assertThat(personDao.firstName, "firstName").isEqualTo(person.firstName)
+            assertThat(personDao.locale, "locale").isEqualTo(person.locale)
+            assertThat(personDao.surname, "surname").isEqualTo(person.surname)
         }
     }
 
@@ -39,7 +40,7 @@ internal class PersonTest {
     fun `should give values to PersistentDto`() {
         val persistent = Persistent(
             createdBy = "jactor",
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             modifiedBy = "tip",
             timeOfModification = LocalDateTime.now(),
             timeOfCreation = LocalDateTime.now(),

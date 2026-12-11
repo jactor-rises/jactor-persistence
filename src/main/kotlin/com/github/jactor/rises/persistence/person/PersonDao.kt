@@ -16,7 +16,7 @@ data class PersonDao(
     var surname: String,
     var addressId: UUID?,
 ) : PersistentDao<PersonDao> {
-    override fun copyWithoutId(): PersonDao = copy(id = null, addressId = null)
+    override fun copyWithoutId(): PersonDao = copy(id = null)
     fun toPerson() = Person(
         persistent = toPersistent(),
         addressId = addressId,

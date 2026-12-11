@@ -17,7 +17,6 @@ import com.github.jactor.rises.persistence.test.initUserDao
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.util.UUID
 
 internal class PersistenceHandlerTest {
     private val oneMinuteAgo = LocalDateTime.now().minusMinutes(1)
@@ -27,7 +26,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on address when persisted`() = runTestWithUsername(username = "jactor") {
         val create = initAddressDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initAddressDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfModification = oneMinuteAgo,
             timeOfCreation = oneMinuteAgo,
         )
@@ -51,7 +50,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on blog when persisted`() = runTestWithUsername(username = "jactor") {
         val create = initBlogDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initBlogDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -75,7 +74,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on blogEntry when persistend`() = runTestWithUsername(username = "jactor") {
         val create = initBlogEntryDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initBlogEntryDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -99,7 +98,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on guestBook when persistend`() = runTestWithUsername(username = "jactor") {
         val create = initGuestBookDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initGuestBookDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -123,7 +122,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on guestBookEntry when persisted`() = runTestWithUsername(username = "jactor") {
         val create = initGuestBookEntryDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initGuestBookEntryDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -147,7 +146,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on person when persisted`() = runTestWithUsername(username = "jactor") {
         val create = initPersonDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initPersonDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -171,7 +170,7 @@ internal class PersistenceHandlerTest {
     fun `should modify timestamp on user when persisted`() = runTestWithUsername(username = "jactor") {
         val create = initUserDao(id = null, timeOfCreation = oneMinuteAgo, timeOfModification = oneMinuteAgo)
         val modify = initUserDao(
-            id = UUID.randomUUID(),
+            id = UuidV7.generate(),
             timeOfCreation = oneMinuteAgo,
             timeOfModification = oneMinuteAgo,
         )
@@ -201,7 +200,7 @@ internal class PersistenceHandlerTest {
 
         val updatedDao = persistenceHandler.save(
             dao = initAddressDao(
-                id = UUID.randomUUID(),
+                id = UuidV7.generate(),
                 createdBy = "original creator",
                 modifiedBy = "original modifier",
             ),

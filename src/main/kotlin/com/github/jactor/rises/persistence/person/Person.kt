@@ -28,13 +28,4 @@ data class Person(
         locale = locale,
         addressId = addressId,
     )
-
-    fun toPersonDto() = PersonDto(
-        persistentDto = persistent.toPersistentDto(),
-        addressId = addressId,
-        locale = locale,
-        firstName = firstName,
-        surname = surname,
-        description = description,
-    )
 }

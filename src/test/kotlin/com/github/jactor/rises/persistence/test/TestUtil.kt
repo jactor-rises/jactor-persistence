@@ -1,6 +1,7 @@
 package com.github.jactor.rises.persistence.test
 
 import com.github.jactor.rises.persistence.Persistent
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.address.Address
 import com.github.jactor.rises.persistence.address.AddressDao
 import com.github.jactor.rises.persistence.blog.Blog
@@ -112,7 +113,7 @@ fun initBlogEntry(
 
 fun initBlogEntryDao(
     id: UUID? = null,
-    blogId: UUID = UUID.randomUUID(),
+    blogId: UUID = UuidV7.generate(),
     creatorName: String = "unit test",
     entry: String = "unit test",
     timeOfCreation: LocalDateTime = LocalDateTime.now(),
@@ -226,7 +227,7 @@ fun initGuestBookEntryDao(
 )
 
 fun initUserDao(
-    id: UUID? = UUID.randomUUID(),
+    id: UUID? = UuidV7.generate(),
     personId: UUID? = null,
     timeOfCreation: LocalDateTime = LocalDateTime.now(),
     timeOfModification: LocalDateTime = LocalDateTime.now(),
@@ -244,7 +245,7 @@ fun initUserDao(
 )
 
 fun initUserDao(createUserCommand: CreateUserCommand) = UserDao(
-    id = UUID.randomUUID(),
+    id = UuidV7.generate(),
     createdBy = createUserCommand.username,
     emailAddress = null,
     modifiedBy = createUserCommand.username,

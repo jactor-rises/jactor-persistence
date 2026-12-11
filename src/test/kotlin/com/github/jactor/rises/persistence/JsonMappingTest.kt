@@ -15,7 +15,6 @@ import io.mockk.coEvery
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import tools.jackson.databind.ObjectMapper
-import java.util.UUID
 
 internal class JsonMappingTest @Autowired constructor(
     private val objectMapper: ObjectMapper,
@@ -23,7 +22,7 @@ internal class JsonMappingTest @Autowired constructor(
 ) : AbstractSpringBootNoDirtyContextTest() {
     @Test
     suspend fun `skal mappe json fra UserDto fra User skapt av UserDao`() {
-        val personId = UUID.randomUUID()
+        val personId = UuidV7.generate()
 
         coEvery { personRepositoryMockk.findById(any()) } returns initPersonDao(id = personId)
 
@@ -35,7 +34,7 @@ internal class JsonMappingTest @Autowired constructor(
 
     @Test
     fun `skal mappe BlogDto til json og tilbake til BlogDto`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val json = objectMapper.writeValueAsString(BlogDto(persistentDto = PersistentDto(id = uuid)))
         val blog: BlogDto = objectMapper.readValue(json, BlogDto::class.java)
 
@@ -44,7 +43,7 @@ internal class JsonMappingTest @Autowired constructor(
 
     @Test
     fun `skal mappe BlogEntryDto til jason og tilbake til BlogEntryDto`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val json = objectMapper.writeValueAsString(
             BlogEntryDto(blogId = uuid),
         )

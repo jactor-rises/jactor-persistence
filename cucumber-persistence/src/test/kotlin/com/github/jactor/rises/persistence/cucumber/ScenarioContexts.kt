@@ -1,12 +1,56 @@
 package com.github.jactor.rises.persistence.cucumber
 
+import com.github.jactor.rises.shared.security.JwtToken
+import com.github.jactor.rises.shared.serialization.JsonMapper
 import com.github.jactor.rises.shared.whenNotNull
+import com.github.jactor.rises.shared.whenTrue
 import io.cucumber.spring.ScenarioScope
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
 import org.springframework.test.web.reactive.server.WebTestClient
+import java.util.UUID
+
+@Component
+@ScenarioScope
+class ScenarioContext {
+    var jwtToken: JwtToken? = null
+    private var capturedResponseEntity: ResponseEntity<String>? = null
+
+    val responseJson: String?
+        get() = capturedResponseEntity?.body
+
+    val statusCode: Int?
+        get() = capturedResponseEntity?.statusCode?.value()
+
+    internal fun clearResponse() {
+        capturedResponseEntity = null
+    }
+
+    internal fun captureResponse(responseSpec: WebTestClient.ResponseSpec) {
+        val result = responseSpec.expectBody().returnResult()
+        val responseBody = result.responseBody?.decodeToString()
+        capturedResponseEntity = ResponseEntity(responseBody, result.responseHeaders, result.status)
+
+        println("> status=${result.status}")
+        println("> headers=${result.responseHeaders}")
+        println("> body=${responseBody?.let { "length: ${it.count()} characters" }}")
+
+        result.responseHeaders.containsHeader("Authorization").whenTrue {
+            result.responseHeaders["Authorization"]
+                ?.firstOrNull()
+                ?.removePrefix("Bearer ")
+                ?.let { tokenValue -> jwtToken = JwtToken(id = UUID.randomUUID(), tokenValue = tokenValue) }
+        }
+    }
+}
+
+inline fun <reified T> ScenarioContext.mapResponse(): T {
+    val json = this.responseJson ?: assertionError("No json response in ScenarioContext")
+    return JsonMapper.objectMapper.readValue(json, T::class.java)
+}
 
 @Component
 @ScenarioScope

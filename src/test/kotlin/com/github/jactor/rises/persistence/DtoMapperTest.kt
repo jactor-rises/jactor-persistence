@@ -9,14 +9,13 @@ import com.github.jactor.rises.shared.api.UserDto
 import com.github.jactor.rises.shared.api.UserRole
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.ObjectMapper
-import java.util.UUID
 
 internal class DtoMapperTest {
     private val objectMapper: ObjectMapper = JactorPersistenceConfig().objectMapper()
 
     @Test
     fun `should map a user to json`() {
-        val uuid = UUID.randomUUID()
+        val uuid = UuidV7.generate()
         val userDto = UserDto(
             persistentDto = PersistentDto(id = uuid),
             emailAddress = "some@where",

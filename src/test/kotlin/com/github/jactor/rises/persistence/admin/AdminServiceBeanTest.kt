@@ -15,7 +15,7 @@ import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
-class AdminServiceBeanTest @Autowired constructor(
+internal class AdminServiceBeanTest @Autowired constructor(
     private val adminService: AdminService,
     private val userRepository: UserRepository,
 ) : AbstractSpringBootNoDirtyContextTest() {

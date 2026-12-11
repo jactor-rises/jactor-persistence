@@ -6,6 +6,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
 import com.github.jactor.rises.persistence.UsernameContext
+import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.shared.api.AddressDto
@@ -21,7 +22,6 @@ import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest
 import org.springframework.context.annotation.Import
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
-import java.util.UUID
 
 @WebFluxTest(AddressController::class)
 @Import(PermitAllTestSecurityConfig::class)
@@ -31,7 +31,7 @@ internal class AddressControllerTest @Autowired constructor(
 ) {
     @Test
     fun `should create an address`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val address = initAddress(
             persistent = Persistent(id = addressId),
             addressLine1 = "First street",
@@ -57,7 +57,7 @@ internal class AddressControllerTest @Autowired constructor(
 
     @Test
     fun `should update an address using the command id`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val address = initAddress(
             persistent = Persistent(id = addressId),
             addressLine1 = "Updated street",
@@ -80,7 +80,7 @@ internal class AddressControllerTest @Autowired constructor(
             .exchange()
             .expectStatus()
             .isAccepted
-            .expectBody(AddressDto::class.java)
+            .expectBody<AddressDto>()
             .returnResult()
             .responseBody
 
@@ -93,7 +93,7 @@ internal class AddressControllerTest @Autowired constructor(
 
     @Test
     fun `should return not found when updating an unknown address`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         coEvery { addressServiceMockk.update(addressId, any()) } returns null
 
         webTestClient.put()
@@ -113,7 +113,7 @@ internal class AddressControllerTest @Autowired constructor(
 
     @Test
     fun `should use authenticated username when creating an address without persistence usernames`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val capturedAddress = slot<Address>()
         val address = initAddress(persistent = Persistent(id = addressId))
         coEvery { addressServiceMockk.create(capture(capturedAddress)) } returns address
@@ -134,7 +134,7 @@ internal class AddressControllerTest @Autowired constructor(
 
     @Test
     fun `should get an address by id`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         val address = initAddress(persistent = Persistent(id = addressId))
         coEvery { addressServiceMockk.find(addressId) } returns address
 
@@ -152,7 +152,7 @@ internal class AddressControllerTest @Autowired constructor(
 
     @Test
     fun `should return not found when address id does not exist`() {
-        val addressId = UUID.randomUUID()
+        val addressId = UuidV7.generate()
         coEvery { addressServiceMockk.find(addressId) } returns null
 
         webTestClient.get()

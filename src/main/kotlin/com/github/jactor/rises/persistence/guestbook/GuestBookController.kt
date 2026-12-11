@@ -107,7 +107,7 @@ class GuestBookController(
     @ApiResponses(
         value = [
             ApiResponse(responseCode = "201", description = "Innslaget i gjesteboka er opprettet"),
-            ApiResponse(responseCode = "400", description = "Ingen innslag som skal opprettes er gitt"),
+            ApiResponse(responseCode = "400", description = "Ingen innslag til oppretting eller ubrukelig json"),
             ApiResponse(responseCode = "400", description = "Ingen forfatter av innslag som skal opprettes er gitt"),
             ApiResponse(
                 responseCode = "400",
@@ -132,7 +132,7 @@ class GuestBookController(
             ApiResponse(responseCode = "202", description = "Innslaget i gjesteboka er endret"),
             ApiResponse(
                 responseCode = "400",
-                description = "Ingen id til innslag for gjestebok er gitt",
+                description = "Ingen id til innslag for gjestebok er gitt eller ubrukelig json",
             ),
         ],
     )
