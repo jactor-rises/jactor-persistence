@@ -195,21 +195,4 @@ internal class AddressControllerTest @Autowired constructor(
 
         assertThat(foundAddresses).isNotNull().isEmpty()
     }
-
-    @Test
-    fun `should return number of addresses deleted by cleanup`() {
-        coEvery { addressServiceMockk.cleanUnused() } returns 4
-
-        val deletedCount = webTestClient.delete()
-            .uri("/address/clean")
-            .exchange()
-            .expectStatus()
-            .isOk
-            .expectBody<Int>()
-            .returnResult()
-            .responseBody
-
-        assertThat(deletedCount).isEqualTo(4)
-        coVerify { addressServiceMockk.cleanUnused() }
-    }
 }

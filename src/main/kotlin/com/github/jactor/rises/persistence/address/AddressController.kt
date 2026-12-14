@@ -68,9 +68,4 @@ class AddressController(private val addressService: AddressService) {
         addressService.findByZipCode(zipCode)
             .map { it.toAddressDto() }
             .let { ResponseEntity(it, HttpStatus.OK) }
-
-    @ApiResponses(ApiResponse(responseCode = "200", description = "Number of unused addresses deleted"))
-    @DeleteMapping("/clean")
-    @Operation(description = "Delete addresses not referenced by any person")
-    suspend fun clean(): ResponseEntity<Int> = ResponseEntity(addressService.cleanUnused(), HttpStatus.OK)
 }

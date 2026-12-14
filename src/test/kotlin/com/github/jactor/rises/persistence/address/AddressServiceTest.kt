@@ -105,14 +105,4 @@ internal class AddressServiceTest {
 
         assertThat(foundAddresses.size).isEqualTo(2)
     }
-
-    @Test
-    suspend fun `should clean unreferenced addresses`() {
-        coEvery { addressRepositoryMockk.deleteUnused() } returns 3
-
-        val deletedCount = addressService.cleanUnused()
-
-        assertThat(deletedCount).isEqualTo(3)
-        coVerify { addressRepositoryMockk.deleteUnused() }
-    }
 }
