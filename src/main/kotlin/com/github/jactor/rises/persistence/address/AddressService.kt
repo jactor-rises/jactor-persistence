@@ -8,7 +8,6 @@ interface AddressService {
     suspend fun update(addressId: UUID, address: Address): Address?
     suspend fun find(addressId: UUID): Address?
     suspend fun findByZipCode(zipCode: String): List<Address>
-    suspend fun cleanUnused(): Int
 }
 
 @Service
@@ -30,6 +29,4 @@ class AddressServiceBean(private val addressRepository: AddressRepository) : Add
     override suspend fun findByZipCode(zipCode: String): List<Address> = addressRepository
         .findByZipCode(zipCode)
         .map { it.toAddress() }
-
-    override suspend fun cleanUnused(): Int = addressRepository.deleteUnused()
 }

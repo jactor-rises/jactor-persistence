@@ -67,7 +67,7 @@ Egenskap: Admin av adresser på jactor-persistence
         Og respnsen skal være en liste av minst 2 adresser
 
     Scenario: Slett ubrukte adresser
-        Gitt endpoint '/address/clean'
+        Gitt endpoint '/admin/address/clean'
         Når man utfører en http delete
         Så skal statuskode være 200
         Og så skal minst 2 adresser være slettet
