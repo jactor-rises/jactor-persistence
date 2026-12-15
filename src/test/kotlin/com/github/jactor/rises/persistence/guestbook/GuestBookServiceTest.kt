@@ -5,7 +5,6 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initGuestBook
@@ -13,6 +12,7 @@ import com.github.jactor.rises.persistence.test.initGuestBookEntry
 import com.github.jactor.rises.persistence.test.initUser
 import com.github.jactor.rises.persistence.user.UserRepository
 import com.github.jactor.rises.persistence.util.toCreateGuestBook
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.CreateGuestBookCommand
 import com.github.jactor.rises.shared.api.CreateGuestBookEntryCommand
 import io.mockk.coEvery

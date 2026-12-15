@@ -5,9 +5,9 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initAddress
+import com.github.jactor.rises.shared.UuidV7
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 

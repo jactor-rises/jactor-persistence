@@ -9,6 +9,7 @@ import com.github.jactor.rises.persistence.test.extensions.containsSubstring
 import com.github.jactor.rises.persistence.user.UserController
 import com.github.jactor.rises.persistence.user.UserRepository
 import com.github.jactor.rises.persistence.user.UserServiceBean
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.finnFeiledeLinjer
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -38,6 +39,7 @@ internal class ExceptionHandlerTest {
 
         coEvery { userRepositoryMockk.findById(any()) } answers { error("boom!") }
 
+        @Suppress("SuppressedCancellationException")
         runCatching { userController.get(id = UuidV7.generate()) }
             .onSuccess { fail("Kjøring skulle feilet!") }
             .onFailure {

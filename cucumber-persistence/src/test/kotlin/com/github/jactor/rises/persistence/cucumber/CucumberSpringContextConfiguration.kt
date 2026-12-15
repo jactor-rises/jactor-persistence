@@ -1,5 +1,6 @@
 package com.github.jactor.rises.persistence.cucumber
 
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.security.AuthenticationService
 import com.github.jactor.rises.shared.security.AuthenticationServiceBean
 import com.github.jactor.rises.shared.security.SecurityConfig
@@ -35,5 +36,6 @@ class CucumberSpringConfiguration(
         jactorPasswordHash = jactorPasswordHash,
         passwordEncoder = securityConfig.passwordEncoder,
         jwtEncoder = securityConfig.jwtEncoder,
+        uuidV7provider = { UuidV7.generate() }
     )
 }

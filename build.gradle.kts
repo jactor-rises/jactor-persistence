@@ -36,7 +36,6 @@ dependencies {
     implementation(libs.exposed.java.time)
     implementation(libs.exposed.kotlin.datetime)
     implementation(libs.exposed.r2dbc)
-    implementation(libs.uuid.generator)
 
     // misc third party dependencies
     implementation(libs.kotlin.logging)

@@ -1,5 +1,6 @@
 package com.github.jactor.rises.persistence.cucumber
 
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.security.JwtToken
 import com.github.jactor.rises.shared.serialization.JsonMapper
 import com.github.jactor.rises.shared.whenNotNull
@@ -11,7 +12,6 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
 import org.springframework.test.web.reactive.server.WebTestClient
-import java.util.UUID
 
 @Component
 @ScenarioScope
@@ -42,7 +42,7 @@ class ScenarioContext {
             result.responseHeaders["Authorization"]
                 ?.firstOrNull()
                 ?.removePrefix("Bearer ")
-                ?.let { tokenValue -> jwtToken = JwtToken(id = UUID.randomUUID(), tokenValue = tokenValue) }
+                ?.let { tokenValue -> jwtToken = JwtToken(id = UuidV7.generate(), tokenValue = tokenValue) }
         }
     }
 }

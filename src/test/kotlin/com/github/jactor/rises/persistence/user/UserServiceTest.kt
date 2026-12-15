@@ -5,7 +5,6 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.PersonService
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initCreateUser
@@ -14,6 +13,7 @@ import com.github.jactor.rises.persistence.test.initPerson
 import com.github.jactor.rises.persistence.test.initUser
 import com.github.jactor.rises.persistence.test.initUserDao
 import com.github.jactor.rises.persistence.util.toCreateUser
+import com.github.jactor.rises.shared.UuidV7
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

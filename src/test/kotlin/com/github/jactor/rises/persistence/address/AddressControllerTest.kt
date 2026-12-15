@@ -6,9 +6,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.github.jactor.rises.persistence.Persistent
 import com.github.jactor.rises.persistence.UsernameContext
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.initAddress
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.AddressDto
 import com.github.jactor.rises.shared.api.ChangeAddressCommand
 import com.ninjasquad.springmockk.MockkBean

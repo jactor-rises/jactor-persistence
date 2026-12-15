@@ -1,7 +1,6 @@
 package com.github.jactor.rises.persistence.test
 
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.address.Address
 import com.github.jactor.rises.persistence.address.AddressDao
 import com.github.jactor.rises.persistence.blog.Blog
@@ -19,6 +18,7 @@ import com.github.jactor.rises.persistence.user.CreateUser
 import com.github.jactor.rises.persistence.user.User
 import com.github.jactor.rises.persistence.user.UserDao
 import com.github.jactor.rises.persistence.user.UserRole
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.CreateUserCommand
 import org.junit.jupiter.api.fail
 import java.time.LocalDate
