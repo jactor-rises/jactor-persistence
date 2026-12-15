@@ -5,7 +5,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.fail
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.config.PermitAllTestSecurityConfig
 import com.github.jactor.rises.persistence.test.extensions.all
 import com.github.jactor.rises.persistence.test.extensions.contains
@@ -15,6 +14,7 @@ import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.extensions.withPersistedData
 import com.github.jactor.rises.persistence.test.initUser
 import com.github.jactor.rises.persistence.test.timestamped
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.CreateUserCommand
 import com.github.jactor.rises.shared.api.PersistentDto
 import com.github.jactor.rises.shared.api.UserDto

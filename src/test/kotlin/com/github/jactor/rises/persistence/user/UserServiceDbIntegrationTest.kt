@@ -5,10 +5,10 @@ import assertk.assertions.containsAtLeast
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.PersonRepository
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.util.toCreateUser
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.CreateUserCommand
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail

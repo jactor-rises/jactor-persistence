@@ -5,10 +5,10 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.extensions.withId
 import com.github.jactor.rises.persistence.test.initPerson
 import com.github.jactor.rises.persistence.test.initUser
+import com.github.jactor.rises.shared.UuidV7
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 

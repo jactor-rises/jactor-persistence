@@ -4,9 +4,9 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import com.github.jactor.rises.persistence.Persistent
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initAddressDao
+import com.github.jactor.rises.shared.UuidV7
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

@@ -14,6 +14,7 @@ import com.github.jactor.rises.persistence.test.initGuestBook
 import com.github.jactor.rises.persistence.test.initGuestBookEntryDao
 import com.github.jactor.rises.persistence.test.initPersonDao
 import com.github.jactor.rises.persistence.test.initUser
+import com.github.jactor.rises.shared.UuidV7
 import org.junit.jupiter.api.Test
 
 internal class PersistentDaoTest {

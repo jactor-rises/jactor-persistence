@@ -1,7 +1,6 @@
 package com.github.jactor.rises.persistence.test
 
 import com.github.jactor.rises.persistence.PersistenceHandler
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.address.Address
 import com.github.jactor.rises.persistence.address.AddressRepository
 import com.github.jactor.rises.persistence.blog.Blog
@@ -21,6 +20,7 @@ import com.github.jactor.rises.persistence.user.User
 import com.github.jactor.rises.persistence.user.UserRepository
 import com.github.jactor.rises.persistence.user.UserService
 import com.github.jactor.rises.persistence.user.Users
+import com.github.jactor.rises.shared.UuidV7
 import io.zonky.test.db.AutoConfigureEmbeddedDatabase
 import org.jetbrains.exposed.v1.core.notInList
 import org.jetbrains.exposed.v1.r2dbc.deleteAll

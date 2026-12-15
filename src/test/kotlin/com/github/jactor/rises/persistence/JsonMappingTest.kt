@@ -7,6 +7,7 @@ import com.github.jactor.rises.persistence.person.PersonRepository
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.test.initPersonDao
 import com.github.jactor.rises.persistence.test.initUserDao
+import com.github.jactor.rises.shared.UuidV7
 import com.github.jactor.rises.shared.api.BlogDto
 import com.github.jactor.rises.shared.api.BlogEntryDto
 import com.github.jactor.rises.shared.api.PersistentDto

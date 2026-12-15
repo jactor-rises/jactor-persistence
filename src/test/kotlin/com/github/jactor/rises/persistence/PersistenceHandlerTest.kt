@@ -14,6 +14,7 @@ import com.github.jactor.rises.persistence.test.initGuestBookDao
 import com.github.jactor.rises.persistence.test.initGuestBookEntryDao
 import com.github.jactor.rises.persistence.test.initPersonDao
 import com.github.jactor.rises.persistence.test.initUserDao
+import com.github.jactor.rises.shared.UuidV7
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime

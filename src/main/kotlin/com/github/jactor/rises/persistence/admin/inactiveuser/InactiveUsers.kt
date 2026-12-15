@@ -1,7 +1,7 @@
 package com.github.jactor.rises.persistence.admin.inactiveuser
 
-import com.github.jactor.rises.persistence.UuidV7
 import com.github.jactor.rises.persistence.person.People
+import com.github.jactor.rises.shared.UuidV7
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
