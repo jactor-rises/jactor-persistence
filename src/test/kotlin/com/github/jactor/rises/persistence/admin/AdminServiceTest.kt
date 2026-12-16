@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import com.github.jactor.rises.persistence.UsernameContext
 import com.github.jactor.rises.persistence.address.AddressRepository
 import com.github.jactor.rises.persistence.admin.inactiveuser.InactiveUsers
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
@@ -12,6 +13,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.singleOrNull
+import kotlinx.coroutines.reactor.mono
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.r2dbc.selectAll
@@ -35,7 +37,9 @@ internal class AdminServiceTest {
                     "before",
                 ).isTrue()
 
-                val movedToInactive = adminService.setUserInactive(username = username)
+                val movedToInactive = withUsernameContext("jactor") {
+                    adminService.setUserInactive(username = username)
+                }
 
                 assertThat(userRepository.contains(username = username), "after").isFalse()
                 assertThat(movedToInactive, "moved").isTrue()
@@ -56,6 +60,9 @@ internal class AdminServiceTest {
                 assertThat(inactiveUser, "inactive user").isEqualTo(username)
             }
         }
+
+        private fun withUsernameContext(username: String, block: suspend () -> Boolean) = mono { block() }
+            .contextWrite { context -> UsernameContext.withUsername(context, username) }.block()!!
     }
 
     @Nested

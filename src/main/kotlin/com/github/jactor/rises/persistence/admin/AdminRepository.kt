@@ -13,6 +13,7 @@ interface AdminRepository {
 
 @Repository
 class AdminRepositoryBean(private val usernameProvider: UsernameProvider) : AdminRepository {
+    @Administrator
     override suspend fun setUserInactive(username: String): Boolean = suspendTransaction {
         val modifiedBy = usernameProvider.fetchUsername()
 

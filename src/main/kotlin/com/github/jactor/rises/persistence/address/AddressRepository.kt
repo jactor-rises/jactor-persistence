@@ -1,18 +1,24 @@
 package com.github.jactor.rises.persistence.address
 
 import com.github.jactor.rises.persistence.PersistenceHandler
+import com.github.jactor.rises.persistence.admin.Administrator
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
 interface AddressRepository {
+    suspend fun deleteUnused(): Int
     suspend fun findById(id: UUID): AddressDao?
     suspend fun findByZipCode(zipCode: String): List<AddressDao>
     suspend fun save(addressDao: AddressDao): AddressDao
-    suspend fun deleteUnused(): Int
 }
 
 @Repository
 class AddressRepositoryBean(private val persistenceHandler: PersistenceHandler) : AddressRepository {
+    @Administrator
+    override suspend fun deleteUnused(): Int = persistenceHandler.write {
+        AddressRepositoryObject.deleteUnused()
+    }
+
     override suspend fun findById(id: UUID): AddressDao? = persistenceHandler.read {
         AddressRepositoryObject.findById(id)
     }
@@ -23,9 +29,5 @@ class AddressRepositoryBean(private val persistenceHandler: PersistenceHandler) 
 
     override suspend fun save(addressDao: AddressDao): AddressDao = persistenceHandler.save(dao = addressDao) {
         AddressRepositoryObject.save(addressDao = it)
-    }
-
-    override suspend fun deleteUnused(): Int = persistenceHandler.write {
-        AddressRepositoryObject.deleteUnused()
     }
 }

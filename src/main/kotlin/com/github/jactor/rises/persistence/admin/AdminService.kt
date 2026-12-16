@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 
 interface AdminService {
     suspend fun setUserInactive(username: String): Boolean
+
     suspend fun cleanUnusedAddresses(): Int
 }
 
@@ -13,9 +14,11 @@ class AdminServiceBean(
     private val adminRepository: AdminRepository,
     private val addressRepository: AddressRepository,
 ) : AdminService {
+    @Administrator
     override suspend fun setUserInactive(username: String): Boolean = adminRepository.setUserInactive(
         username = username,
     )
 
+    @Administrator
     override suspend fun cleanUnusedAddresses(): Int = addressRepository.deleteUnused()
 }
