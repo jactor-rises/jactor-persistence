@@ -26,6 +26,7 @@ version = "0.0.0-SNAPSHOT"
 dependencies {
     // spring-boot
     implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.boot.starter.r2dbc)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.webflux)

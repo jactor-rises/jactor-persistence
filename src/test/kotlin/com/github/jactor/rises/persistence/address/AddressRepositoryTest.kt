@@ -6,10 +6,12 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isIn
 import assertk.assertions.isNotNull
+import com.github.jactor.rises.persistence.UsernameContext
 import com.github.jactor.rises.persistence.person.PersonRepository
 import com.github.jactor.rises.persistence.test.AbstractSpringBootNoDirtyContextTest
 import com.github.jactor.rises.persistence.test.initAddress
 import com.github.jactor.rises.persistence.test.initPersonDao
+import kotlinx.coroutines.reactor.mono
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
@@ -113,11 +115,13 @@ internal class AddressRepositoryTest @Autowired constructor(
 
         val possibleAddressById = addressRepository.findById(addressToPersist.id!!) ?: addressNotFound()
 
-        assertThat(possibleAddressById).given { (
-            val addressLine1, val addressLine2, val addressLine3,
-            val city, val country, val zipCode,
-        ): AddressDao,
+        assertThat(possibleAddressById).given {
+            (
+                val addressLine1, val addressLine2, val addressLine3,
+                val city, val country, val zipCode,
+            ): AddressDao,
             ->
+
             assertAll {
                 assertThat(addressLine1).isEqualTo("the truth is out there")
                 assertThat(addressLine2).isEqualTo("among the stars")
@@ -134,12 +138,14 @@ internal class AddressRepositoryTest @Autowired constructor(
         val unusedAddress = addressRepository.save(
             initAddress(addressLine1 = "unused").toAddressDao(),
         )
+
         val usedAddress = addressRepository.save(
             initAddress(addressLine1 = "used").toAddressDao(),
         )
+
         personRepository.save(initPersonDao(addressId = usedAddress.id))
 
-        val deletedCount = addressRepository.deleteUnused()
+        val deletedCount = withUsernameContext(username = "jactor") { addressRepository.deleteUnused() }
 
         assertThat(deletedCount).isEqualTo(1)
         assertThat(addressRepository.findById(unusedAddress.id!!)).isEqualTo(null)
@@ -147,4 +153,6 @@ internal class AddressRepositoryTest @Autowired constructor(
     }
 
     private fun addressNotFound(): Nothing = throw AssertionError("address not found")
+    private fun withUsernameContext(username: String, block: suspend () -> Int): Int = mono { block() }
+        .contextWrite { context -> UsernameContext.withUsername(context, username) }.block()!!
 }
