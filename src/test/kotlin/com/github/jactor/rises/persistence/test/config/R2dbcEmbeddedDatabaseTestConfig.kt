@@ -19,13 +19,13 @@ class R2dbcEmbeddedDatabaseTestConfig {
     fun r2dbcConnectionFactory(dataSource: DataSource): ConnectionFactory {
         return object : ConnectionFactory {
             override fun create(): Publisher<out Connection> = Mono.defer {
-                val connectionMetadata = dataSource.connection.use { connection ->
+                (val url = first, val username = second) = dataSource.connection.use { connection ->
                     connection.metaData.run { url to userName }
                 }
                 val connectionFactoryOptions = ConnectionFactoryOptions.parse(
-                    connectionMetadata.first.replaceFirst("jdbc:", "r2dbc:"),
+                    url.replaceFirst("jdbc:", "r2dbc:"),
                 ).mutate()
-                    .option(ConnectionFactoryOptions.USER, connectionMetadata.second)
+                    .option(ConnectionFactoryOptions.USER, username)
                     .build()
 
                 Mono.from(ConnectionFactories.get(connectionFactoryOptions).create())

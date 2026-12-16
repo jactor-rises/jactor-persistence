@@ -23,7 +23,7 @@ class JactorPersistence {
 
             val springBeanNames = SpringBeanNames(splitExternalNames = true)
             springBeanNames.addBeanNames(applicationContext = applicationContext)
-            springBeanNames.logBeanNamesBasedOnPackage(applicationContext = applicationContext)
+            springBeanNames.logBeanNamesBasedOnPackage()
 
             logger.info { "Ready for service..." }
         }
@@ -37,7 +37,7 @@ private fun SpringBeanNames.addBeanNames(applicationContext: ApplicationContext)
     }
 }
 
-private fun SpringBeanNames.logBeanNamesBasedOnPackage(applicationContext: ApplicationContext) {
+private fun SpringBeanNames.logBeanNamesBasedOnPackage() {
     logger.info { "Available beans (only simple names):" }
 
     names.forEach {

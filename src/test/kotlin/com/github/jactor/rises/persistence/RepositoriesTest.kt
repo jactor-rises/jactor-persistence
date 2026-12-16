@@ -56,11 +56,11 @@ internal class RepositoriesTest @Autowired constructor(
         val blogs = blogRepository.findBlogsByUserId(id = userByUsername.id!!)
 
         assertThat(blogs).hasSize(1)
-        val blogDao = blogs.iterator().next()
+        (val title, val userId) = blogs.iterator().next()
 
         assertAll {
-            assertThat(blogDao.title).isEqualTo("Far, far, away...")
-            assertThat(blogDao.userId).isEqualTo(userByUsername.id)
+            assertThat(title).isEqualTo("Far, far, away...")
+            assertThat(userId).isEqualTo(userByUsername.id)
         }
     }
 }

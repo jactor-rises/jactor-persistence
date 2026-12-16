@@ -195,11 +195,11 @@ internal class PersistenceHandlerTest {
     fun `should apply authenticated username to creator and modifier fields`() = runTestWithUsername(
         username = "authenticated-user",
     ) {
-        val createdDao = persistenceHandler.save(
+        (val createdBy, val modifiedBy) = persistenceHandler.save(
             dao = initAddressDao(id = null, createdBy = "original creator", modifiedBy = "original modifier"),
         ) { it }
 
-        val updatedDao = persistenceHandler.save(
+        (val existedCreatedBy = createdBy, val existingModifiedBy = modifiedBy) = persistenceHandler.save(
             dao = initAddressDao(
                 id = UuidV7.generate(),
                 createdBy = "original creator",
@@ -208,10 +208,10 @@ internal class PersistenceHandlerTest {
         ) { it }
 
         assertAll {
-            assertThat(actual = createdDao.createdBy, name = "new creator").isEqualTo("authenticated-user")
-            assertThat(actual = createdDao.modifiedBy, name = "new modifier").isEqualTo("authenticated-user")
-            assertThat(actual = updatedDao.createdBy, name = "existing creator").isEqualTo("original creator")
-            assertThat(actual = updatedDao.modifiedBy, name = "existing modifier").isEqualTo("authenticated-user")
+            assertThat(actual = createdBy, name = "new creator").isEqualTo("authenticated-user")
+            assertThat(actual = modifiedBy, name = "new modifier").isEqualTo("authenticated-user")
+            assertThat(actual = existedCreatedBy, name = "existing creator").isEqualTo("original creator")
+            assertThat(actual = existingModifiedBy, name = "existing modifier").isEqualTo("authenticated-user")
         }
     }
 

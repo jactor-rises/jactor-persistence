@@ -33,13 +33,12 @@ internal class UserControllerDbIntegrationTest @Autowired constructor(
             .expectStatus()
             .isCreated
 
-        val userDao = userRepository.findByUsername(createdUsername)
+        val userDaoFound = userRepository.findByUsername(createdUsername)
 
-        assertThat(actual = userDao).isNotNull().assertAll { dao ->
-            val persistent = dao.toPersistent()
-            val (createdBy, modifiedBy) = run { persistent.createdBy to persistent.modifiedBy }
+        assertThat(actual = userDaoFound).isNotNull().assertAll { userDao ->
+            (val createdBy, val modifiedBy) = userDao.toPersistent()
 
-            assertThat(actual = dao.username, name = "username").isEqualTo(createdUsername)
+            assertThat(actual = userDao.username, name = "username").isEqualTo(createdUsername)
             assertThat(actual = RandomUsernameTestConfig.usernames, name = "createdBy").contains(createdBy)
             assertThat(actual = RandomUsernameTestConfig.usernames, name = "modifiedBy").contains(modifiedBy)
         }

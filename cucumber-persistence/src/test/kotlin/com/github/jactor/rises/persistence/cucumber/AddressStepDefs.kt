@@ -36,15 +36,17 @@ internal class AddressStepDefs @Autowired constructor(
             "Address response did not contain an id"
         }
 
-        val modifiedAddressDto = JsonMapper.objectMapper.readValue(body, AddressDto::class.java)
+        (val addressLine1, val addressLine2, val addressLine3, val city, val country, val zipCode) = JsonMapper.objectMapper
+            .readValue(body, AddressDto::class.java)
+
         val changeAddressCommand = ChangeAddressCommand(
             addressId = addressId ?: error("AddressId not found on respons or ${AddressStepDefs::class.simpleName}"),
-            addressLine1 = modifiedAddressDto.addressLine1,
-            addressLine2 = modifiedAddressDto.addressLine2,
-            addressLine3 = modifiedAddressDto.addressLine3,
-            city = modifiedAddressDto.city,
-            country = modifiedAddressDto.country,
-            zipCode = modifiedAddressDto.zipCode,
+            addressLine1 = addressLine1,
+            addressLine2 = addressLine2,
+            addressLine3 = addressLine3,
+            city = city,
+            country = country,
+            zipCode = zipCode,
         )
 
         scenarioRestClient.performPut(body = JsonMapper.objectMapper.writeValueAsString(changeAddressCommand))

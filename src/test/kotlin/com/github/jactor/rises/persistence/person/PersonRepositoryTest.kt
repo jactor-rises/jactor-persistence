@@ -50,16 +50,16 @@ internal class PersonRepositoryTest @Autowired constructor(
         val people = PersonTestRepositoryObject.findAll()
         assertThat(people, "allready present people").hasSize(allreadyPresentPeople + 1)
 
-        val personDao = personToPersist.surname.let {
+        (val description, val firstName, val locale, val addressId1 = addressId) = personToPersist.surname.let {
             PersonTestRepositoryObject.findBySurname(surname = it).firstOrNull()
                 ?: fail { "Person with surname $it not found" }
         }
 
         assertAll {
-            assertThat(personDao.addressId).isEqualTo(personToPersist.addressId)
-            assertThat(personDao.description).isEqualTo("Me, myself, and I")
-            assertThat(personDao.locale).isEqualTo("no_NO")
-            assertThat(personDao.firstName).isEqualTo("Born")
+            assertThat(addressId1).isEqualTo(personToPersist.addressId)
+            assertThat(description).isEqualTo("Me, myself, and I")
+            assertThat(locale).isEqualTo("no_NO")
+            assertThat(firstName).isEqualTo("Born")
         }
     }
 
@@ -81,19 +81,17 @@ internal class PersonRepositoryTest @Autowired constructor(
             ),
         )
 
-        val personDao = ("Mine" to "Cula").let {
-            val mine = PersonTestRepositoryObject.findBySurname(surname = it.first)
-            val person = mine.firstOrNull() ?: fail { "Person with surname ${it.first} not found" }
+        val personDao = ("Mine" to "Cula").let { (val first, val second) ->
+            val mine = PersonTestRepositoryObject.findBySurname(surname = first)
+            val person = mine.firstOrNull() ?: fail { "Person with surname $first not found" }
 
             person.description = "There is no try"
             person.locale = "dk_DK"
             person.firstName = "Dr. A."
-            person.surname = it.second
+            person.surname = second
 
             personRepository.save(personDao = person)
-            val foundCula = PersonTestRepositoryObject.findBySurname(surname = it.second)
-
-            foundCula.firstOrNull()
+            PersonTestRepositoryObject.findBySurname(surname = second).firstOrNull()
         }
 
         assertAll {

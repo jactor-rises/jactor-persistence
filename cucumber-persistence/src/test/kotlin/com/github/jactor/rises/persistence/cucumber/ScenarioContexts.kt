@@ -84,7 +84,7 @@ class ScenarioRestClient @Autowired constructor(private val scenarioContext: Sce
             .get()
             .uri { builder ->
                 builder.path(endpoint ?: assertionError("endpoint er ikke satt!"))
-                parameter?.let { builder.queryParam(it.first, it.second) }
+                parameter?.let { (val name = first, val value = second) -> builder.queryParam(name, value) }
                 builder.build()
             }
 

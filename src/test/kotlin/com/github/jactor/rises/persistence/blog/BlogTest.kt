@@ -20,14 +20,14 @@ internal class BlogTest {
             userId = UuidV7.generate(),
         ).withId().toBlogDao()
 
-        val blogDto = blog.copyWithoutId().also {
+        (val created, val title, val userId) = blog.copyWithoutId().also {
             assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
         }.toBlog().toBlogDao()
 
         assertAll {
-            assertThat(blogDto.created, "created").isEqualTo(blog.created)
-            assertThat(blogDto.title, "title").isEqualTo(blog.title)
-            assertThat(blogDto.userId, "userId").isEqualTo(blog.userId)
+            assertThat(created, "created").isEqualTo(blog.created)
+            assertThat(title, "title").isEqualTo(blog.title)
+            assertThat(userId, "userId").isEqualTo(blog.userId)
         }
     }
 

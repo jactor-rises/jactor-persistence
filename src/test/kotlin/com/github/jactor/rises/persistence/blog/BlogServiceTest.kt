@@ -47,15 +47,15 @@ internal class BlogServiceTest @Autowired constructor(
         )
 
         val blogEntry = blogService.create(createBlogEntry = createBlogEntry)
-        val blogEntryDto = blogEntry.toBlogEntryDto()
+        (val creatorName, val entry) = blogEntry.toBlogEntryDto()
         val blogEntryId = blogEntry.id ?: fail { "BlogEntryId was not returned from create" }
         val entryById = blogService.findEntryBy(blogEntryId = blogEntryId) ?: fail { "BlogEntry was not found!" }
 
         assertAll {
             assertThat(blogEntry.creatorName, "creditorName").isEqualTo("sus")
             assertThat(blogEntry.entry, "entry").isEqualTo("on the rad again...")
-            assertThat(blogEntryDto.creatorName, "creatorName").isEqualTo("sus")
-            assertThat(blogEntryDto.entry, "entry").isEqualTo("on the rad again...")
+            assertThat(creatorName, "creatorName").isEqualTo("sus")
+            assertThat(entry, "entry").isEqualTo("on the rad again...")
             assertThat(entryById.entry, "entryById").isEqualTo(blogEntry.entry)
         }
     }
