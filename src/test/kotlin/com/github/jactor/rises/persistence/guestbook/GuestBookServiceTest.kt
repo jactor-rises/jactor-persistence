@@ -59,11 +59,11 @@ internal class GuestBookServiceTest {
         coEvery { guestBookRepositoryMockk.findGuestBookById(id = any()) } returns mockk(relaxed = true)
         coEvery { guestBookRepositoryMockk.findGuestBookEntryById(id = uuid) } returns anEntry
 
-        val guestBookEntryModel = guestBookServiceToTest.findEntry(id = uuid) ?: fail { "missed mocking?" }
+        (val entry, val guestName) = guestBookServiceToTest.findEntry(id = uuid) ?: fail { "missed mocking?" }
 
         assertAll {
-            assertThat(guestBookEntryModel.guestName).isEqualTo("me")
-            assertThat(guestBookEntryModel.entry).isEqualTo("too")
+            assertThat(guestName).isEqualTo("me")
+            assertThat(entry).isEqualTo("too")
         }
     }
 
@@ -109,12 +109,12 @@ internal class GuestBookServiceTest {
         } returns guestBookEntry.toGuestBookEntryDao()
 
         guestBookServiceToTest.saveOrUpdate(guestBookEntry)
-        val guestBookEntryDao = guestBookEntryDaoSlot.captured
+        (val guestName, val entry, val guestBookId) = guestBookEntryDaoSlot.captured
 
         assertAll {
-            assertThat(guestBookEntryDao.guestBookId).isNotNull()
-            assertThat(guestBookEntryDao.guestName).isEqualTo("me")
-            assertThat(guestBookEntryDao.entry).isEqualTo("if i where a rich man...")
+            assertThat(guestBookId).isNotNull()
+            assertThat(guestName).isEqualTo("me")
+            assertThat(entry).isEqualTo("if i where a rich man...")
         }
     }
 }
@@ -150,13 +150,13 @@ class GuestBookServiceDbIntegrationTest @Autowired constructor(
             ).toCreateGuestBook(),
         ).id ?: fail { "Unable to create guest book entry!" }
 
-        val entry = guestBookService.findEntry(id = guestBookEntryId) ?: fail {
+        (val entry, val guestName) = guestBookService.findEntry(id = guestBookEntryId) ?: fail {
             "Unable to find guest book entry with id $guestBookEntryId"
         }
 
         assertAll {
-            assertThat(entry.guestName).isEqualTo("sus")
-            assertThat(entry.entry).isEqualTo("shitty, but true")
+            assertThat(guestName).isEqualTo("sus")
+            assertThat(entry).isEqualTo("shitty, but true")
         }
     }
 

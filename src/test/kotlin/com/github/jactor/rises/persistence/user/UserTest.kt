@@ -21,14 +21,14 @@ internal class UserTest {
             username = "me",
         ).toUserDao().also { it.id = UuidV7.generate() }
 
-        val userDto = user.copyWithoutId().also {
+        (val emailAddress, val personId, val username) = user.copyWithoutId().also {
             assertThat(it.id, "id").isNull()
         }.toUser().toUserDto()
 
         assertAll {
-            assertThat(userDto.emailAddress, "emailAddress").isEqualTo(user.emailAddress)
-            assertThat(userDto.personId, "personId").isNull()
-            assertThat(userDto.username, "username").isEqualTo(user.username)
+            assertThat(emailAddress, "emailAddress").isEqualTo(user.emailAddress)
+            assertThat(personId, "personId").isNull()
+            assertThat(username, "username").isEqualTo(user.username)
         }
     }
 

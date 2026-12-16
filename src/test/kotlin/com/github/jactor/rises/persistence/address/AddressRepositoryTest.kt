@@ -47,9 +47,9 @@ internal class AddressRepositoryTest @Autowired constructor(
 
         assertAll {
             assertThat(addresses).hasSize(2)
-            addresses.forEach {
-                assertThat(it.addressLine1).isIn("somewhere out there", "somewhere in there")
-                assertThat(it.city).isEqualTo("Rud")
+            addresses.forEach { (val addressLine1, val city) ->
+                assertThat(addressLine1).isIn("somewhere out there", "somewhere in there")
+                assertThat(city).isEqualTo("Rud")
             }
         }
     }
@@ -69,14 +69,20 @@ internal class AddressRepositoryTest @Autowired constructor(
 
         val possibleAddressById = addressRepository.findById(addressToPersist.id!!)
 
-        assertThat(possibleAddressById).isNotNull().given { addressDao: AddressDao ->
+        assertThat(possibleAddressById).isNotNull().given {
+            (
+                val addressLine1, val addressLine2,
+                val addressLine3, val city, val country, val zipCode,
+            ): AddressDao,
+            ->
+
             assertAll {
-                assertThat(addressDao.addressLine1).isEqualTo("somewhere out there")
-                assertThat(addressDao.addressLine2).isEqualTo("where the streets have no name")
-                assertThat(addressDao.addressLine3).isEqualTo("in the middle of it")
-                assertThat(addressDao.zipCode).isEqualTo("1234")
-                assertThat(addressDao.country).isEqualTo("NO")
-                assertThat(addressDao.city).isEqualTo("Rud")
+                assertThat(addressLine1).isEqualTo("somewhere out there")
+                assertThat(addressLine2).isEqualTo("where the streets have no name")
+                assertThat(addressLine3).isEqualTo("in the middle of it")
+                assertThat(zipCode).isEqualTo("1234")
+                assertThat(country).isEqualTo("NO")
+                assertThat(city).isEqualTo("Rud")
             }
         }
     }
@@ -107,14 +113,18 @@ internal class AddressRepositoryTest @Autowired constructor(
 
         val possibleAddressById = addressRepository.findById(addressToPersist.id!!) ?: addressNotFound()
 
-        assertThat(possibleAddressById).given { addressDao: AddressDao ->
+        assertThat(possibleAddressById).given { (
+            val addressLine1, val addressLine2, val addressLine3,
+            val city, val country, val zipCode,
+        ): AddressDao,
+            ->
             assertAll {
-                assertThat(addressDao.addressLine1).isEqualTo("the truth is out there")
-                assertThat(addressDao.addressLine2).isEqualTo("among the stars")
-                assertThat(addressDao.addressLine3).isEqualTo("there will be life")
-                assertThat(addressDao.zipCode).isEqualTo("666")
-                assertThat(addressDao.country).isEqualTo("XX")
-                assertThat(addressDao.city).isEqualTo("Cloud city")
+                assertThat(addressLine1).isEqualTo("the truth is out there")
+                assertThat(addressLine2).isEqualTo("among the stars")
+                assertThat(addressLine3).isEqualTo("there will be life")
+                assertThat(zipCode).isEqualTo("666")
+                assertThat(country).isEqualTo("XX")
+                assertThat(city).isEqualTo("Cloud city")
             }
         }
     }

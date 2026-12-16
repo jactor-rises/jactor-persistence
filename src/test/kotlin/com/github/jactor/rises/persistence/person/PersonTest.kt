@@ -23,16 +23,16 @@ internal class PersonTest {
             surname = "surname",
         ).withId().toPersonDao()
 
-        val personDao = person.copyWithoutId().also {
+        (val description, val firstName, val locale, val surname, val addressId) = person.copyWithoutId().also {
             assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
         }
 
         assertAll {
-            assertThat(personDao.addressId, "addressId").isEqualTo(person.addressId)
-            assertThat(personDao.description, "description").isEqualTo(person.description)
-            assertThat(personDao.firstName, "firstName").isEqualTo(person.firstName)
-            assertThat(personDao.locale, "locale").isEqualTo(person.locale)
-            assertThat(personDao.surname, "surname").isEqualTo(person.surname)
+            assertThat(addressId, "addressId").isEqualTo(person.addressId)
+            assertThat(description, "description").isEqualTo(person.description)
+            assertThat(firstName, "firstName").isEqualTo(person.firstName)
+            assertThat(locale, "locale").isEqualTo(person.locale)
+            assertThat(surname, "surname").isEqualTo(person.surname)
         }
     }
 

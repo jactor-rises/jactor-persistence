@@ -26,14 +26,14 @@ internal class PersonServiceTest @Autowired constructor(
 
     @Test
     fun `should find Person by id`() = runTest {
-        val personDao = personRepository.save(initPerson().toPersonDao())
+        (val id, val description, val firstName, val surname) = personRepository.save(initPerson().toPersonDao())
 
         // when
         val person = personService.createWhenNotExists(
             person = initPerson(
                 persistent = Persistent(
                     createdBy = "creator",
-                    id = personDao.id,
+                    id = id,
                     modifiedBy = "modifier",
                     timeOfCreation = LocalDateTime.now(),
                     timeOfModification = LocalDateTime.now(),
@@ -43,10 +43,10 @@ internal class PersonServiceTest @Autowired constructor(
 
         // then
         assertThat(person).all {
-            id named "id" equals personDao.id
-            surname named "surname" equals personDao.surname
-            firstName named "firstName" equals personDao.firstName
-            description named "description" equals personDao.description
+            this.id named "id" equals id
+            this.surname named "surname" equals surname
+            this.firstName named "firstName" equals firstName
+            this.description named "description" equals description
         }
     }
 }

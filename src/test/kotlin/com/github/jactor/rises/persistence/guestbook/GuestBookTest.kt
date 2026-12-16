@@ -20,13 +20,13 @@ internal class GuestBookTest {
             user = initUser().withId(),
         ).withId().toGuestBookDao()
 
-        val guestBookCopy = guestBook.copyWithoutId().also {
+        (val title, val userId) = guestBook.copyWithoutId().also {
             assertThat(it.isNotPersisted, "isNotPersisted").isTrue()
         }.toGuestBook()
 
         assertAll {
-            assertThat(guestBookCopy.title, "title").isEqualTo(guestBook.title)
-            assertThat(guestBookCopy.userId, "userId").isEqualTo(guestBook.userId)
+            assertThat(title, "title").isEqualTo(guestBook.title)
+            assertThat(userId, "userId").isEqualTo(guestBook.userId)
         }
     }
 
