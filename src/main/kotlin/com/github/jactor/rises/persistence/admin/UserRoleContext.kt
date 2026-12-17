@@ -1,11 +1,15 @@
 package com.github.jactor.rises.persistence.admin
 
 import com.github.jactor.rises.persistence.UsernameContext
+import com.github.jactor.rises.persistence.user.User
 import com.github.jactor.rises.persistence.user.UserRole
 import com.github.jactor.rises.persistence.user.UserRole.ADMIN
 import com.github.jactor.rises.persistence.user.UserService
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.springframework.stereotype.Component
+import java.time.Duration
+import java.time.LocalDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 @Component
 class UserRoleContext(private val userService: UserService) {
@@ -23,8 +27,39 @@ class UserRoleContext(private val userService: UserService) {
     } ?: error("No username in UsernameContext (!?)")
 }
 
+typealias Username = String
+
+class UserWithRoleCache(private val cacheDuration: Duration = Duration.ofMinutes(30)) {
+    private val userWithRoleByUsername = ConcurrentHashMap<Username, Pair<LocalDateTime, UserWithRole>>()
+
+    fun get(username: Username, renewCache: () -> User? = { null }): UserWithRole? {
+        return userWithRoleByUsername[username]?.let { (val cacheTime = first, val userWithRole = second) ->
+            when (cacheTime.isNotExpired()) {
+                true -> {
+                    userWithRole
+                }
+
+                false -> {
+                    userWithRoleByUsername.remove(username)
+                    null
+                }
+            }
+        } ?: renewCache.invoke().let { user ->
+            user?.let { user ->
+                UserWithRole(username = user.username, userRole = user.userRole).also { cache(userWithRole = it) }
+            }
+        }
+    }
+
+    private fun LocalDateTime.isNotExpired(): Boolean = this.isAfter(LocalDateTime.now().minus(cacheDuration))
+
+    internal fun cache(userWithRole: UserWithRole) {
+        userWithRoleByUsername[userWithRole.username] = LocalDateTime.now() to userWithRole
+    }
+}
+
 data class UserWithRole(
-    val username: String,
+    val username: Username,
     val userRole: UserRole,
 ) {
     fun verifyAdminPrivilege(lazyMessage: (String) -> String) = check(userRole == ADMIN) {
