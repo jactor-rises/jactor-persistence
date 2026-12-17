@@ -9,7 +9,7 @@ data class User(
     val persistent: Persistent = Persistent(),
     val emailAddress: String?,
     val personId: UUID?,
-    val username: String?,
+    val username: String,
     val userRole: UserRole,
 ) {
     val id: UUID
@@ -23,7 +23,7 @@ data class User(
         timeOfModification = persistent.timeOfModification,
         emailAddress = emailAddress,
         personId = personId,
-        username = username ?: "na",
+        username = username,
         userRole = UserRole.entries.firstOrNull { it.name == userRole.name }
             ?: error(message = "Unknown UserType: $userRole"),
     )

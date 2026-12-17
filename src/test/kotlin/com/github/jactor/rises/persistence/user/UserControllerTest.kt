@@ -159,7 +159,7 @@ internal class UserControllerTest @Autowired constructor(
         webTestClient
             .put()
             .uri("/user/update")
-            .bodyValue(UserDto().withPersistedData(id = uuid))
+            .bodyValue(UserDto(username = "marvel").withPersistedData(id = uuid))
             .exchange()
             .expectStatus()
             .isAccepted

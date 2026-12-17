@@ -301,7 +301,7 @@ fun initUser(
     persistent: Persistent = Persistent(),
     emailAddress: String? = null,
     person: Person? = null,
-    username: String? = null,
+    username: String = "vision",
     userRole: UserRole = UserRole.MEMBER,
 ) = User(
     persistent = persistent,

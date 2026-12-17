@@ -155,6 +155,6 @@ suspend fun UserDto.toUser() = User(
     persistent = persistentDto.toPersistent(),
     personId = personId,
     emailAddress = emailAddress,
-    username = username,
+    username = username ?: error("a user must have a username"),
     userRole = UserRole.valueOf(userRole.name),
 )
