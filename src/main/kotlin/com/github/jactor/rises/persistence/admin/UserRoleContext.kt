@@ -12,27 +12,27 @@ import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 
 @Component
-class UserRoleContext(private val userService: UserService) {
+class UserRoleContext(
+    private val userService: UserService,
+    private val userWithRoleCache: UserWithRoleCache,
+) {
     suspend fun requireAdministrator() {
         get().verifyAdminPrivilege { username -> "User ($username) lacks privilege!!!" }
     }
 
     private suspend fun get(): UserWithRole = UsernameContext.currentUsername().awaitSingleOrNull()?.let { username ->
-        userService.find(username = username)?.let { user ->
-            UserWithRole(
-                username = username,
-                userRole = user.userRole,
-            )
-        } ?: error("No user found for username: $username")
+        userWithRoleCache.get(username = username) { userService.find(username = username) }
+            ?: error("No user found for username: $username")
     } ?: error("No username in UsernameContext (!?)")
 }
 
 typealias Username = String
 
+@Component
 class UserWithRoleCache(private val cacheDuration: Duration = Duration.ofMinutes(30)) {
     private val userWithRoleByUsername = ConcurrentHashMap<Username, Pair<LocalDateTime, UserWithRole>>()
 
-    fun get(username: Username, renewCache: () -> User? = { null }): UserWithRole? {
+    suspend fun get(username: Username, renewCache: suspend () -> User? = { null }): UserWithRole? {
         return userWithRoleByUsername[username]?.let { (val cacheTime = first, val userWithRole = second) ->
             when (cacheTime.isNotExpired()) {
                 true -> {

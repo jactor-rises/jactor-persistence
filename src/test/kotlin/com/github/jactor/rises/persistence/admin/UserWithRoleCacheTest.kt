@@ -16,7 +16,7 @@ class UserWithRoleCacheTest {
     private val userWithRoleCache = UserWithRoleCache(cacheDuration = Duration.ofMinutes(1))
 
     @Test
-    fun `should cache UserWithRole by username`() {
+    suspend fun `should cache UserWithRole by username`() {
         "buttmuncher".let { username ->
             userWithRoleCache.cache(userWithRole = UserWithRole(username = username, userRole = UserRole.MEMBER))
 
