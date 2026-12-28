@@ -20,7 +20,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
         <maven.compiler.version>3.16.0</maven.compiler.version>
-        <maven.surefire.version>3.6.1</maven.surefire.version>
+        <maven.surefire.version>3.7.0</maven.surefire.version>
 
         <assertk.version>0.28.1</assertk.version>
         <cucumber.version>8.1.0</cucumber.version>
